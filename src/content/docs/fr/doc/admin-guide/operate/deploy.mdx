@@ -191,10 +191,17 @@ topologie de déploiement ne doit pas reconstruire le parc.
 
 | Ordre | Builder retenu | Condition |
 |---|---|---|
-| 1 | L'hôte lui-même | Fonctionnalité `auto-build` ou `roaming` |
+| 1 | L'hôte lui-même | Fonctionnalité `auto-build` |
 | 2 | L'hôte `harmonia` de sa zone | La zone en a un |
 | 3 | L'hôte `harmonia` `global` | Il en existe un dans le parc |
 | 4 | La machine de déploiement | Défaut |
+
+Un hôte [nomade](#cache-binaire) (`roaming`) est localisé au lancement&nbsp;:
+l'outil lui demande quel `harmonia` répond au nom neutre `harmonia.dnf.internal`.
+
+- Branché dans une zone&nbsp;: le `harmonia` de cette zone, déclarée ou non.
+- Hors de toute zone&nbsp;: la machine de déploiement, ou lui-même s'il est aussi `auto-build`.
+- Injoignable&nbsp;: la machine de déploiement.
 
 La règle tient en une phrase&nbsp;: **un builder doit pouvoir servir ce qu'il
 construit**. D'où le choix des hôtes `harmonia`, dont le `/nix/store` est déjà le
@@ -839,9 +846,10 @@ caches → le cache suit la machine. Hors de toute zone, réponse NXDOMAIN
 immédiate → repli direct sur `cache.nixos.org`, sans délai. Les clés de
 signature étant communes à tout le réseau, rien d'autre à configurer.
 
-Hors zone, aucun cache du parc ne le sert&nbsp;: `fleet-update` le construit donc
-sur lui-même, comme un hôte [`auto-build`](#construction-distribuée). Pour un
-déplacement ponctuel, l'option `darkone.service.nix-cache.roaming` seule suffit.
+`fleet-update` le fait construire par le `harmonia` de la zone où il est
+branché, hors zone par la machine de déploiement
+([détail](#construction-distribuée)). Pour un déplacement ponctuel, l'option
+`darkone.service.nix-cache.roaming` seule suffit.
 :::
 
 **À l'installation**, `just install` confie à l'installeur les caches de l'hôte
