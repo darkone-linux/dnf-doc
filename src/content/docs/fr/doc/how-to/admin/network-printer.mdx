@@ -1,0 +1,105 @@
+---
+title: Partager une imprimante réseau
+sidebar:
+  label: Imprimante réseau
+  order: 16
+lang: fr
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Une imprimante découverte automatiquement (mDNS) n'apparaît que dans sa zone.
+Déclarée, elle est installée sur tous les postes du parc, quelle que soit leur
+zone&nbsp;: l'impression passe par les routes du VPN.
+
+Exemple&nbsp;: une Epson ET-8550 de la zone `maison`, en `10.0.4.10`.
+
+<Steps>
+
+1. **Fixer son adresse**
+
+   Une adresse de la plage DHCP dynamique peut changer. Déclarer l'imprimante
+   dans les [appareils non-NixOS](/fr/doc/how-to/admin/config/#appareils-non-nixos-extrahosts)
+   de sa zone (adresse MAC lue sur son panneau ou son interface web), puis `just clean`.
+
+2. **Choisir le pilote**
+
+   Le paquet du pilote fournit un fichier PPD par modèle&nbsp;: son chemin, relatif
+   à `share/cups/model/`, devient `model`.
+
+   ```sh
+   ls $(nix build --no-link --print-out-paths nixpkgs#epson-escpr2)/share/cups/model/*/ | grep 8550
+   ```
+
+3. **Déclarer l'imprimante**
+
+   `usr/modules/` est importé sur chaque hôte&nbsp;: un fichier suffit pour tout le
+   parc. L'option n'agit que sur les hôtes où l'impression est activée (postes).
+
+   ```nix
+   # usr/modules/printers.nix
+   { pkgs, ... }:
+   {
+     darkone.service.printing.networkPrinters = [
+       {
+         name = "Epson-ET-8550";
+         description = "Epson ET-8550";
+         location = "Bureau";
+         uri = "ipp://10.0.4.10/ipp/print";
+         driver = pkgs.epson-escpr2;
+         model = "epson-inkjet-printer-escpr2/Epson-ET-8550_Series-epson-escpr2-en.ppd";
+       }
+     ];
+   }
+   ```
+
+   `git add` le nouveau fichier, puis `just clean`.
+
+4. **Ouvrir aux appareils personnels**
+
+   Les postes des zones et les postes d'administration la joignent déjà. Un
+   appareil connecté au VPN par son identifiant demande une règle sur le port 631,
+   dans le même fichier (elle n'agit que sur le HCS)&nbsp;:
+
+   ```nix
+   # usr/modules/printers.nix
+   darkone.service.headscale.policy = {
+     extraHosts.printer-maison = "10.0.4.10/32";
+     extraAcls = [
+       {
+         action = "accept";
+         src = [ "autogroup:member" ];
+         dst = [ "printer-maison:631" ];
+       }
+     ];
+   };
+   ```
+
+   Détail des options&nbsp;: [Adapter la politique d'accès](/fr/doc/admin-guide/operate/vpn/#adapter-la-politique-daccès).
+
+5. **Déployer**
+
+   `just apply hcs`, puis les postes. CUPS crée la file à son démarrage.
+
+</Steps>
+
+## FAQ
+
+### Pourquoi pas `model = "everywhere"` ?
+
+Sans pilote, mais CUPS interroge alors l'imprimante à chaque démarrage&nbsp;: éteinte
+ou hors de portée (portable en déplacement), elle fait échouer `cups.service`.
+Un PPD est statique.
+
+### La file n'apparaît pas
+
+CUPS démarre à la demande&nbsp;: `lpstat -v` le démarre et liste les files.
+
+### L'imprimante apparaît deux fois
+
+Dans sa zone, la découverte mDNS l'ajoute aussi. Les deux files impriment.
+
+### Retirer une imprimante
+
+La retirer de la liste ne supprime pas sa file&nbsp;: `sudo lpadmin -x Epson-ET-8550`
+sur chaque poste.
