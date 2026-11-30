@@ -31,6 +31,9 @@ darkone.graphic.qemu = {
 };
 ```
 
+`bridge.interface` désigne la carte **filaire** (`en…`)&nbsp;: une carte Wi-Fi
+(`wl…`) ne peut pas entrer dans un pont, l'évaluation la refuse.
+
 :::caution[MAC du pont]
 `bridge.macAddress` doit être la MAC de la carte réseau (`ip link`)&nbsp;: le
 pont reprend l'adresse IP du poste, et la réservation DHCP de la zone porte sur
@@ -97,3 +100,11 @@ La MAC de la VM dépend uniquement de son nom. La déclarer dans
 :::note[Repartir de zéro]
 Supprimer `var/vm/<hôte>.qcow2` et `var/vm/<hôte>.vars.fd`.
 :::
+
+## FAQ
+
+### Désactiver le pont
+
+Après `enable = false`, les profils du pont restent chargés jusqu'au
+redémarrage (NixOS ne les retire jamais de `/run`). Redémarrer le poste, ou
+lancer `nmcli connection delete br0 br0-<carte>`.
