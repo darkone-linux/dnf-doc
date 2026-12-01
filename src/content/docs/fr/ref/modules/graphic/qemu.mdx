@@ -7,18 +7,27 @@ sidebar:
 {/* t:translated-from en */}
 {/* t:h 51284413558aa5169a8ad8f79cb16fdb46102e3efe3e4cbddf9b9b59dc28f6b8 */}
 
-{/* t:p 3fe20d6e7d99e1d5ad14bde699c2fafccf115986f3404310774a0dc060c9238f */}
-VM de test QEMU ponterées sur le LAN DNF
+{/* t:p 9100d8d16c8757606578bc3a7abbb21cf11c1ad29ae01af9edd877c49cd88536 */}
+VM de test QEMU pontées sur le LAN DNF
 
 Utilisé par `dnf/scripts/vm-start.sh`.
-Intègre la carte réseau filaire dans un pont NetworkManager et permet aux utilisateurs non privilégiés de connecter des VM à ce pont via le `qemu-bridge-helper` setuid. Une VM obtient alors son adresse depuis la passerelle de zone, comme une machine physique, ainsi `just full-install <host> nixos <ip>` peut l'atteindre.
+Asservit la carte réseau filaire à un bridge NetworkManager et permet aux
+utilisateurs non privilégiés d'y brancher des VM via le helper setuid
+`qemu-bridge-helper`. La VM obtient alors son adresse auprès de la passerelle
+de la zone comme une machine physique, afin que
+`just full-install <host> nixos <ip>` puisse l'atteindre.
 
-:::caution[Adresse MAC du pont]
-`bridge.macAddress` doit être l'adresse MAC de la carte elle-même : le pont reprend l'IP de l'hôte, et la réservation DHCP de la zone (`mac` dans `etc/config.yaml`) s'appuie dessus.
+:::caution[Adresse MAC du bridge]
+`bridge.macAddress` doit être la propre MAC de la carte réseau&nbsp;: le bridge reprend l'IP de l'hôte et la réservation DHCP de la zone (`mac` dans `etc/config.yaml`) est basée dessus.
 :::
 
 :::note[Activation]
-Le déploiement charge seulement les profils. Redémarrer, ou lancer `nmcli connection up br0`, pour déplacer l'IP de l'hôte sur le pont.
+Le déploiement charge seulement les profils. Redémarrez, ou lancez `nmcli connection up br0`, pour transférer l'IP de l'hôte sur le bridge.
+:::
+
+:::caution[Carte réseau filaire uniquement, la désactivation nécessite un redémarrage]
+- `bridge.interface` doit être la carte réseau filaire&nbsp;: une carte Wi-Fi (`wl*`) ne peut pas être un port de bridge et est refusée à l'évaluation.
+- `enable = false` laisse les profils chargés&nbsp;: `ensureProfiles` ne supprime jamais ses fichiers de clés de `/run`. Redémarrez, ou lancez `nmcli connection delete br0 br0-<nic>`.
 :::
 
 ```nix
@@ -29,13 +38,13 @@ darkone.graphic.qemu = {
 };
 ```
 
-{/* t:p 50b8e9a0c29946efb938cc61a9ee78afcc009a94c8d60419e35bcfc3eeaac8a7 */}
+{/* t:p ddabf624c12ba879ae5307838d6c725e80dda2dda333b6e9c61865a57a893ae5 */}
 ## Options
 
-* **enable** `bool` VM de test QEMU ponterées sur le LAN DNF
-* **bridge.name** `str` Interface du pont à laquelle les VM se connectent.
-* **bridge.interface** `str` Carte réseau filaire intégrée au pont.
-* **bridge.macAddress** `str` Adresse MAC du pont : celle de la carte elle-même, pour garder la réservation DHCP de la zone.
+* **enable** `bool` VM de test QEMU pontées sur le LAN DNF
+* **bridge.name** `str` Interface bridge sur laquelle les VM se branchent.
+* **bridge.interface** `str` Carte réseau filaire asservie au bridge&nbsp;: une carte Wi-Fi (`wl*`) est refusée.
+* **bridge.macAddress** `str` Adresse MAC du bridge&nbsp;: celle de la carte réseau, pour conserver la réservation DHCP de la zone.
 
 ```nix
 darkone.graphic.qemu = {
@@ -46,4 +55,4 @@ darkone.graphic.qemu = {
 };
 ```
 
-Source : [`modules/graphic/qemu.nix`](https://github.com/darkone-linux/darkone-nixos-framework/blob/main/modules/graphic/qemu.nix)
+Source&nbsp;: [`modules/graphic/qemu.nix`](https://github.com/darkone-linux/darkone-nixos-framework/blob/main/modules/graphic/qemu.nix)

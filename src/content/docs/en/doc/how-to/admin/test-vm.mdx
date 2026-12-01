@@ -16,11 +16,11 @@ The script `dnf/scripts/vm-start.sh` starts a QEMU virtual machine on
 the DNF installation image. The VM is **bridged to the LAN**: it
 receives its address from the zone gateway, just like a physical machine.
 
-{/* t:p 636be9121626b29bc5622f8fd97ab5ef9a9f5759bbdf62e060765b587c4525d6 */}
+{/* t:p 01e3a5f303bfb056774727d21d14cc06ac7c46e8118fb44340d38158d66b135e */}
 ## Prepare the administration workstation
 
-The network bridge and `qemu-bridge-helper` come from the
-`darkone.graphic.qemu` module, to enable on the workstation that runs the VMs&nbsp;:
+The network bridge and `qemu-bridge-helper` come from the module
+`darkone.graphic.qemu`, which must be enabled on the workstation that runs the VMs&nbsp;:
 
 ```nix
 # usr/machines/poste/configuration.nix
@@ -31,14 +31,17 @@ darkone.graphic.qemu = {
 };
 ```
 
+`bridge.interface` designates the **wired** interface (`en…`)&nbsp;: a Wi-Fi
+interface (`wl…`) cannot join a bridge; evaluation rejects it.
+
 :::caution[Bridge MAC]
-`bridge.macAddress` must be the MAC of the network card (`ip link`)&nbsp;: the
+`bridge.macAddress` must be the MAC of the network interface (`ip link`)&nbsp;: the
 bridge takes over the workstation's IP address, and the zone's DHCP reservation
-applies to this MAC.
+is tied to that MAC.
 :::
 
-The deployment loads the bridge without activating it. Reboot the workstation
-(or run `nmcli connection up br0`) to move its IP address onto the bridge.
+The deployment loads the bridge without activating it. Reboot the workstation (or run
+`nmcli connection up br0`) to switch its IP address to the bridge.
 
 {/* t:p faa3fd899ee6dbf786f45235731a74c84666858f4e89bada4fefb59b77b7071a */}
 ## Start a VM
@@ -98,3 +101,13 @@ reinstallation.
 :::note[Starting from scratch]
 Delete `var/vm/<host>.qcow2` and `var/vm/<host>.vars.fd`.
 :::
+
+{/* t:p 938609b64e2e1217c0db6ceeca57cfadea52087e1a0a2c4319be9b6fdb6ff3b2 */}
+## FAQ
+
+{/* t:p f0375d8d736ad27510e4d64939001df82e7a2cd917f8caa9d31b3096c0a7829b */}
+### Disable the bridge
+
+After `enable = false`, the bridge profiles remain loaded until
+reboot (NixOS never removes them from `/run`). Reboot the workstation, or
+run `nmcli connection delete br0 br0-<carte>`.

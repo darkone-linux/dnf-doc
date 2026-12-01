@@ -7,10 +7,44 @@ sidebar:
 {/* t:main */}
 {/* t:h 8f534b7f80c4b8c48d3aa38602e474b67e6e42ca70643c4a7bd0672420ea231a */}
 
-{/* t:p 62a6f9ec6c787aae71cb6b817cf331bfe857c1a3c398acfd5ff005c3da311c2f */}
+{/* t:p 205087c7a26eb7752c75cdd2db4da4dc02c024d20d0c7207208a4d812aaeed8b */}
 Printers and scanners.
 
-{/* t:p 0a93bd6146ed2f34089ae403b25959397bf20cffbf984f20ee6fd2543c1d68f9 */}
+CUPS on desktop hosts. Network printers announced over mDNS show up on their
+own, but only on their LAN: mDNS does not cross zones nor the tailnet.
+
+{/* t:p 67c8b53dfaee4595edb72dc33566041975564b06518af15b18ebd41419cc99fe */}
+## Network printers
+
+`networkPrinters` creates the CUPS queue on every host with printing
+enabled, whatever its zone: IPP goes through the zone subnet routes.
+
+```nix
+darkone.service.printing.networkPrinters = [
+  {
+    name = "Epson-ET-8550";
+    description = "Epson ET-8550";
+    location = "Office";
+    uri = "ipp://10.0.3.10/ipp/print";
+    driver = pkgs.epson-escpr2;
+    model = "epson-inkjet-printer-escpr2/Epson-ET-8550_Series-epson-escpr2-en.ppd";
+  }
+];
+```
+
+:::caution[Driverless queue]
+`model = "everywhere"` needs no driver but queries the printer when CUPS
+starts: a printer switched off or out of reach fails `cups.service`. A PPD
+shipped by `driver` (under `share/cups/model/`) is static.
+:::
+
+:::note[Personal devices]
+Zone hosts and admin stations reach the printer as is. Devices logged in
+through the tailnet need a rule on port 631 in
+`darkone.service.headscale.policy.extraAcls`.
+:::
+
+{/* t:p 73b97219f398f1c7808f4968a66bf511c51017dae16a95def5222af29bb1954e */}
 ## Options
 
 * **enable** `bool` Default useful packages
@@ -18,6 +52,13 @@ Printers and scanners.
 * **enableScanners** `bool` Enable scanners
 * **enableHpPrinters** `bool` HP printers only
 * **enableManualInstall** `bool` Manual drivers installation
+* **networkPrinters** `listOf submodule` Network printers declared on every host, whatever its zone (no mDNS needed)
+  * **name** `str` CUPS queue name, without space, `/` or `#`
+  * **description** `nullOr str` Name shown in print dialogs
+  * **location** `nullOr str` Location shown in print dialogs
+  * **uri** `str` Device URI (`lpinfo -v` lists the schemes)
+  * **driver** `nullOr package` Package shipping the PPD, added to the CUPS drivers
+  * **model** `str` PPD path under `share/cups/model/` of the driver, or `everywhere` (driverless)
 
 ```nix
 darkone.service.printing = {
@@ -26,6 +67,13 @@ darkone.service.printing = {
   enableScanners = false;
   enableHpPrinters = false;
   enableManualInstall = false;
+  networkPrinters = [ ];
+  networkPrinters.name = "Epson-ET-8550";
+  networkPrinters.description = "Epson ET-8550";
+  networkPrinters.location = "Office";
+  networkPrinters.uri = "ipp://10.0.3.10/ipp/print";
+  networkPrinters.driver = null;
+  networkPrinters.model = "epson-inkjet-printer-escpr2/Epson-ET-8550_Series-epson-escpr2-en.ppd";
 };
 ```
 

@@ -7,17 +7,61 @@ sidebar:
 {/* t:translated-from en */}
 {/* t:h 8f534b7f80c4b8c48d3aa38602e474b67e6e42ca70643c4a7bd0672420ea231a */}
 
-{/* t:p 62a6f9ec6c787aae71cb6b817cf331bfe857c1a3c398acfd5ff005c3da311c2f */}
+{/* t:p 205087c7a26eb7752c75cdd2db4da4dc02c024d20d0c7207208a4d812aaeed8b */}
 Imprimantes et scanners.
 
-{/* t:p 0a93bd6146ed2f34089ae403b25959397bf20cffbf984f20ee6fd2543c1d68f9 */}
+CUPS sur les postes de bureau. Les imprimantes réseau annoncées en mDNS
+apparaissent seules, mais uniquement sur leur LAN&nbsp;: mDNS ne franchit ni les
+zones ni le tailnet.
+
+{/* t:p 67c8b53dfaee4595edb72dc33566041975564b06518af15b18ebd41419cc99fe */}
+## Imprimantes réseau
+
+`networkPrinters` crée la file CUPS sur chaque hôte où l'impression est
+activée, quelle que soit sa zone&nbsp;: IPP passe par les routes de sous-réseau
+de la zone.
+
+```nix
+darkone.service.printing.networkPrinters = [
+  {
+    name = "Epson-ET-8550";
+    description = "Epson ET-8550";
+    location = "Office";
+    uri = "ipp://10.0.3.10/ipp/print";
+    driver = pkgs.epson-escpr2;
+    model = "epson-inkjet-printer-escpr2/Epson-ET-8550_Series-epson-escpr2-en.ppd";
+  }
+];
+```
+
+:::caution[File sans pilote]
+`model = "everywhere"` ne nécessite aucun pilote mais interroge l'imprimante au
+démarrage de CUPS&nbsp;: une imprimante éteinte ou injoignable fait échouer
+`cups.service`. Un PPD fourni par `driver` (sous `share/cups/model/`) est
+statique.
+:::
+
+:::note[Appareils personnels]
+Les hôtes de zone et les stations d'administration joignent l'imprimante telle
+quelle. Les appareils connectés via le tailnet ont besoin d'une règle sur le
+port 631 dans `darkone.service.headscale.policy.extraAcls`.
+:::
+
+{/* t:p 73b97219f398f1c7808f4968a66bf511c51017dae16a95def5222af29bb1954e */}
 ## Options
 
 * **enable** `bool` Paquets utiles par défaut
-* **loadAll** `bool` Pilotes complets pour imprimantes et scanners
-* **enableScanners** `bool` Activer les scanners
+* **loadAll** `bool` Imprimantes et scanners complets
+* **enableScanners** `bool` Active les scanners
 * **enableHpPrinters** `bool` Imprimantes HP uniquement
 * **enableManualInstall** `bool` Installation manuelle des pilotes
+* **networkPrinters** `listOf submodule` Imprimantes réseau déclarées sur chaque hôte, quelle que soit sa zone (sans mDNS)
+  * **name** `str` Nom de la file CUPS, sans espace, `/` ni `#`
+  * **description** `nullOr str` Nom affiché dans les boîtes de dialogue d'impression
+  * **location** `nullOr str` Emplacement affiché dans les boîtes de dialogue d'impression
+  * **uri** `str` URI de l'appareil (`lpinfo -v` liste les schémas)
+  * **driver** `nullOr package` Paquet fournissant le PPD, ajouté aux pilotes CUPS
+  * **model** `str` Chemin du PPD sous `share/cups/model/` du pilote, ou `everywhere` (sans pilote)
 
 ```nix
 darkone.service.printing = {
@@ -26,7 +70,14 @@ darkone.service.printing = {
   enableScanners = false;
   enableHpPrinters = false;
   enableManualInstall = false;
+  networkPrinters = [ ];
+  networkPrinters.name = "Epson-ET-8550";
+  networkPrinters.description = "Epson ET-8550";
+  networkPrinters.location = "Office";
+  networkPrinters.uri = "ipp://10.0.3.10/ipp/print";
+  networkPrinters.driver = null;
+  networkPrinters.model = "epson-inkjet-printer-escpr2/Epson-ET-8550_Series-epson-escpr2-en.ppd";
 };
 ```
 
-Source: [`modules/service/printing.nix`](https://github.com/darkone-linux/darkone-nixos-framework/blob/main/modules/service/printing.nix)
+Source&nbsp;: [`modules/service/printing.nix`](https://github.com/darkone-linux/darkone-nixos-framework/blob/main/modules/service/printing.nix)

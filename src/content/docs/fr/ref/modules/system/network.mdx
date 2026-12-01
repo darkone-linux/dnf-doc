@@ -48,18 +48,27 @@ Le `mac` de l'hôte ne doit contenir qu'une adresse : celle de l'uplink. Le pont
 `just apply <host> boot`, puis redémarrer : un `switch` fait passer l'uplink dans le pont en pleine activation et coupe la session SSH.
 :::
 
-{/* t:p a158c6315844a261577366d391e7d41797daae54f8d8b3efa789ad7ebfbf6e23 */}
+{/* t:p a7b4975a2b17952d5ef664a08e8ef7e0dec5662193585bf9d0234c4437b4dff7 */}
+## Bind non local (`darkone.system.network.nonLocalBind`)
+
+Positionné par les services qui écoutent sur une adresse d'hôte fixe (`idm`, `nextcloud`,
+`nix-cache`)&nbsp;: cette adresse peut manquer pendant qu'un `switch` redémarre le
+réseau, et l'écouteur mourrait avec « cannot assign requested address ».
+
+{/* t:p 3e21ab0135abec4ad5a6b49442298b4212360fb4b1bfb0cb393184d1514f35b6 */}
 ## Options
 
-* **enable** `bool` le commutateur logiciel : les interfaces libres sont pontées avec l'uplink dans la zone de l'hôte
-* **uplink** `str` Interface reliée à la zone. Son MAC doit être le seul `mac` de l'hôte dans `config.yaml`.
-* **downlinks** `listOf str` Interfaces pontées avec l'uplink.
+* **nonLocalBind** `bool` lie les adresses non (encore) attribuées à l'hôte (`net.ipv4.ip_nonlocal_bind`)
+* **switch.enable** `bool` le commutateur logiciel&nbsp;: NICs de réserve pontées avec l'uplink dans la zone de l'hôte
+* **switch.uplink** `str` Interface reliée à la zone. Son MAC doit être le seul `mac` de l'hôte dans `config.yaml`.
+* **switch.downlinks** `listOf str` Interfaces pontées avec l'uplink.
 
 ```nix
-darkone.system.network.switch = {
-  enable = false;
-  uplink = "enp1s0f1";
-  downlinks = [ ];
+darkone.system.network = {
+  nonLocalBind = false;
+  switch.enable = false;
+  switch.uplink = "enp1s0f1";
+  switch.downlinks = [ ];
 };
 ```
 

@@ -1,0 +1,114 @@
+---
+title: Sharing a network printer
+sidebar:
+  label: Network printer
+  order: 16
+lang: en
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+{/* t:translated-from fr */}
+{/* t:h 59b69ad67a589cf86a39802589b8756fc788ca3fa579cfa315392a297eac92ae */}
+
+{/* t:p 6d58208a1da37f4bd55e4cffdd9e934657fb1087d1498333df3194c1656c45e6 */}
+A printer discovered automatically (mDNS) only appears in its own zone.
+Once declared, it is installed on every workstation in the fleet, whatever its
+zone: printing goes through the VPN routes.
+
+Example: an Epson ET-8550 in the `maison` zone, at `10.0.4.10`.
+
+<Steps>
+
+1. **Pin its address**
+
+   An address from the dynamic DHCP range may change. Declare the printer in its
+   zone's [non-NixOS devices](/en/doc/how-to/admin/config/#non-nixos-devices-extrahosts)
+   (MAC address read from its panel or web interface), then `just clean`.
+
+2. **Choose the driver**
+
+   The driver package provides one PPD file per model: its path, relative
+   to `share/cups/model/`, becomes `model`.
+
+   ```sh
+   ls $(nix build --no-link --print-out-paths nixpkgs#epson-escpr2)/share/cups/model/*/ | grep 8550
+   ```
+
+3. **Declare the printer**
+
+   `usr/modules/` is imported on every host: one file is enough for the whole
+   fleet. The option only acts on hosts where printing is enabled (workstations).
+
+   ```nix
+   # usr/modules/printers.nix
+   { pkgs, ... }:
+   {
+     darkone.service.printing.networkPrinters = [
+       {
+         name = "Epson-ET-8550";
+         description = "Epson ET-8550";
+         location = "Bureau";
+         uri = "ipp://10.0.4.10/ipp/print";
+         driver = pkgs.epson-escpr2;
+         model = "epson-inkjet-printer-escpr2/Epson-ET-8550_Series-epson-escpr2-en.ppd";
+       }
+     ];
+   }
+   ```
+
+   `git add` the new file, then `just clean`.
+
+4. **Open it to personal devices**
+
+   Zone workstations and admin workstations already reach it. A device connected
+   to the VPN with its own identity needs a rule on port 631, in the same file
+   (it only acts on the HCS):
+
+   ```nix
+   # usr/modules/printers.nix
+   darkone.service.headscale.policy = {
+     extraHosts.printer-maison = "10.0.4.10/32";
+     extraAcls = [
+       {
+         action = "accept";
+         src = [ "autogroup:member" ];
+         dst = [ "printer-maison:631" ];
+       }
+     ];
+   };
+   ```
+
+   Option details: [Adapting the access policy](/en/doc/admin-guide/operate/vpn/#adapt-the-access-policy).
+
+5. **Deploy**
+
+   `just apply hcs`, then the workstations. CUPS creates the queue at startup.
+
+</Steps>
+
+{/* t:p 938609b64e2e1217c0db6ceeca57cfadea52087e1a0a2c4319be9b6fdb6ff3b2 */}
+## FAQ
+
+{/* t:p 56081d944b8f5eab3299d29529335a1e7f968225e1652040c41b80c28dcdf9b4 */}
+### Why not `model = "everywhere"`?
+
+No driver, but CUPS then queries the printer on every startup: switched off
+or out of reach (laptop on the move), it makes `cups.service` fail.
+A PPD is static.
+
+{/* t:p 40b579880c505e56c0723fb04e6122c6c4b58878936f38ddb8a8dc5da41d9db4 */}
+### The queue does not appear
+
+CUPS starts on demand: `lpstat -v` starts it and lists the queues.
+
+{/* t:p 142c42448cd9335982a04e288438802dd206ef56d7c391b000a21caa3498157c */}
+### The printer appears twice
+
+In its own zone, mDNS discovery adds it too. Both queues print.
+
+{/* t:p a1375b8e3f485c57614aeccfe6b1c6e31258aa4966c2c6b78d874839d4d24703 */}
+### Removing a printer
+
+Removing it from the list does not delete its queue: `sudo lpadmin -x Epson-ET-8550`
+on each workstation.

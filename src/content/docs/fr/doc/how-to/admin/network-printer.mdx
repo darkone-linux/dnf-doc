@@ -8,6 +8,10 @@ lang: fr
 
 import { Steps } from '@astrojs/starlight/components';
 
+{/* t:main */}
+{/* t:h 59b69ad67a589cf86a39802589b8756fc788ca3fa579cfa315392a297eac92ae */}
+
+{/* t:p 6d58208a1da37f4bd55e4cffdd9e934657fb1087d1498333df3194c1656c45e6 */}
 Une imprimante découverte automatiquement (mDNS) n'apparaît que dans sa zone.
 Déclarée, elle est installée sur tous les postes du parc, quelle que soit leur
 zone&nbsp;: l'impression passe par les routes du VPN.
@@ -83,22 +87,27 @@ Exemple&nbsp;: une Epson ET-8550 de la zone `maison`, en `10.0.4.10`.
 
 </Steps>
 
+{/* t:p 938609b64e2e1217c0db6ceeca57cfadea52087e1a0a2c4319be9b6fdb6ff3b2 */}
 ## FAQ
 
+{/* t:p 56081d944b8f5eab3299d29529335a1e7f968225e1652040c41b80c28dcdf9b4 */}
 ### Pourquoi pas `model = "everywhere"` ?
 
 Sans pilote, mais CUPS interroge alors l'imprimante à chaque démarrage&nbsp;: éteinte
 ou hors de portée (portable en déplacement), elle fait échouer `cups.service`.
 Un PPD est statique.
 
+{/* t:p 40b579880c505e56c0723fb04e6122c6c4b58878936f38ddb8a8dc5da41d9db4 */}
 ### La file n'apparaît pas
 
 CUPS démarre à la demande&nbsp;: `lpstat -v` le démarre et liste les files.
 
+{/* t:p 142c42448cd9335982a04e288438802dd206ef56d7c391b000a21caa3498157c */}
 ### L'imprimante apparaît deux fois
 
 Dans sa zone, la découverte mDNS l'ajoute aussi. Les deux files impriment.
 
+{/* t:p a1375b8e3f485c57614aeccfe6b1c6e31258aa4966c2c6b78d874839d4d24703 */}
 ### Retirer une imprimante
 
 La retirer de la liste ne supprime pas sa file&nbsp;: `sudo lpadmin -x Epson-ET-8550`

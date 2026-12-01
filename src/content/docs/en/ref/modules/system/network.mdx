@@ -55,18 +55,27 @@ it, so the zone DHCP reservation follows the bridge. Asserted at evaluation.
 bridge mid-activation and drops the SSH session.
 :::
 
-{/* t:p a158c6315844a261577366d391e7d41797daae54f8d8b3efa789ad7ebfbf6e23 */}
+{/* t:p a7b4975a2b17952d5ef664a08e8ef7e0dec5662193585bf9d0234c4437b4dff7 */}
+## Non-local bind (`darkone.system.network.nonLocalBind`)
+
+Set by the services that listen on a fixed host address (`idm`, `nextcloud`,
+`nix-cache`): that address can be missing while a `switch` restarts the
+network, and the listener would die with "cannot assign requested address".
+
+{/* t:p 3e21ab0135abec4ad5a6b49442298b4212360fb4b1bfb0cb393184d1514f35b6 */}
 ## Options
 
-* **enable** `bool` the software switch: spare NICs bridged with the uplink into the host's zone
-* **uplink** `str` Interface linked to the zone. Its MAC must be the only `mac` of the host in `config.yaml`.
-* **downlinks** `listOf str` Interfaces bridged with the uplink.
+* **nonLocalBind** `bool` binding of addresses not (yet) assigned to the host (`net.ipv4.ip_nonlocal_bind`)
+* **switch.enable** `bool` the software switch: spare NICs bridged with the uplink into the host's zone
+* **switch.uplink** `str` Interface linked to the zone. Its MAC must be the only `mac` of the host in `config.yaml`.
+* **switch.downlinks** `listOf str` Interfaces bridged with the uplink.
 
 ```nix
-darkone.system.network.switch = {
-  enable = false;
-  uplink = "enp1s0f1";
-  downlinks = [ ];
+darkone.system.network = {
+  nonLocalBind = false;
+  switch.enable = false;
+  switch.uplink = "enp1s0f1";
+  switch.downlinks = [ ];
 };
 ```
 

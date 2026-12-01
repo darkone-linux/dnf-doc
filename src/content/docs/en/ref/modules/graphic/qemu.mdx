@@ -7,7 +7,7 @@ sidebar:
 {/* t:main */}
 {/* t:h 51284413558aa5169a8ad8f79cb16fdb46102e3efe3e4cbddf9b9b59dc28f6b8 */}
 
-{/* t:p 3fe20d6e7d99e1d5ad14bde699c2fafccf115986f3404310774a0dc060c9238f */}
+{/* t:p 9100d8d16c8757606578bc3a7abbb21cf11c1ad29ae01af9edd877c49cd88536 */}
 QEMU test VMs bridged on the DNF LAN
 
 Used by `dnf/scripts/vm-start.sh`.
@@ -26,6 +26,13 @@ Deploying only loads the profiles. Reboot, or `nmcli connection up br0`, to
 move the host IP onto the bridge.
 :::
 
+:::caution[Wired NIC only, disabling needs a reboot]
+- `bridge.interface` must be the wired NIC: a Wi-Fi card (`wl*`) cannot be a
+  bridge port, and is refused at evaluation.
+- `enable = false` leaves the profiles loaded: `ensureProfiles` never removes
+  its keyfiles from `/run`. Reboot, or `nmcli connection delete br0 br0-<nic>`.
+:::
+
 ```nix
 darkone.graphic.qemu = {
   enable = true;
@@ -34,12 +41,12 @@ darkone.graphic.qemu = {
 };
 ```
 
-{/* t:p 50b8e9a0c29946efb938cc61a9ee78afcc009a94c8d60419e35bcfc3eeaac8a7 */}
+{/* t:p ddabf624c12ba879ae5307838d6c725e80dda2dda333b6e9c61865a57a893ae5 */}
 ## Options
 
 * **enable** `bool` QEMU test VMs bridged on the DNF LAN
 * **bridge.name** `str` Bridge interface the VMs plug into.
-* **bridge.interface** `str` Wired NIC enslaved into the bridge.
+* **bridge.interface** `str` Wired NIC enslaved into the bridge; a Wi-Fi card (`wl*`) is refused.
 * **bridge.macAddress** `str` Bridge MAC address: the NIC's own, to keep the zone DHCP reservation.
 
 ```nix

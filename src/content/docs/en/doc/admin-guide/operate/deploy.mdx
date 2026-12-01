@@ -178,36 +178,40 @@ still in the store&nbsp;; otherwise they are redone. Nothing to resume&nbsp;:
 exit code `2`, no rollout.
 :::
 
-{/* t:p 01b27ebd6eaa8c073b3b750f0bdccb6c130c15ae5378bbfdbe90c565d64ad288 */}
-### Distributed build
+{/* t:p db01217caca9789e1f02caa018d3ba357d9a0e8bc49d30f3ab826a043770656b */}
+### Distributed builds
 
 The deployment machine must not be the fleet's bottleneck. Each host is
-therefore built by the **elected builder** for it. The election is recomputed on
-each run from `var/generated/`, never declared&nbsp;: changing the deployment
-topology must not rebuild the fleet.
+therefore built by the **elected builder** for it. The election is recalculated on
+every run from `var/generated/`, never declared&nbsp;: changing the
+deployment topology must not rebuild the fleet.
 
 | Order | Selected builder | Condition |
 |---|---|---|
-| 1 | The host itself | `auto-build` or `roaming` feature |
-| 2 | The zone's `harmonia` host | The zone has one |
+| 1 | The host itself | `auto-build` feature |
+| 2 | Its zone's `harmonia` host | The zone has one |
 | 3 | The `global` `harmonia` host | One exists in the fleet |
 | 4 | The deployment machine | Default |
 
-The rule boils down to one sentence&nbsp;: **a builder must be able to serve what
-it builds**. Hence the choice of `harmonia` hosts, whose `/nix/store` is already
-the cache for their zone, with nothing to bootstrap. A gateway without `harmonia`
-is not suitable&nbsp;: its paths are not in any substituter.
+A [roaming](#binary-cache) host (`roaming`) is located at launch&nbsp;:
+the tool asks it which `harmonia` answers to the neutral name `harmonia.dnf.internal`.
 
-The result stays on the builder. Publication then brings it to the zone's hosts,
-over LAN, through their usual substituter.
+- Connected to a zone&nbsp;: that zone's `harmonia`, declared or not.
+- Outside any zone&nbsp;: the deployment machine, or itself if it is also `auto-build`.
+- Unreachable&nbsp;: the deployment machine.
 
-:::note[`nixpkgs` sources downloaded by the builder]
-Each system embeds the `nixpkgs` source (around 200&nbsp;MiB), new on each
-update and absent from any cache. Before sending it the derivations, the tool
-therefore asks the builder to download itself, from GitHub, the sources locked in
-`flake.lock` that its builds need&nbsp;: they no longer go through the deployment
-machine's uplink. A builder that cannot reach `github.com` receives them pushed,
-as before, without failure.
+The rule comes down to one sentence&nbsp;: **a builder must be able to serve what it
+builds**. Hence the choice of `harmonia` hosts, whose `/nix/store` is already the
+cache for their zone, with nothing to bootstrap. A gateway without `harmonia` is
+not suitable&nbsp;: its paths are in no substituter.
+
+:::note[Sources `nixpkgs` downloaded by the builder]
+Each system embeds the `nixpkgs` source (about 200&nbsp;MiB), new on every
+update and absent from every cache. Before sending it the derivations, the tool
+therefore asks the builder to download itself, from GitHub, the sources locked
+in `flake.lock` that its builds need&nbsp;: they no longer go through the
+deployment machine's uplink. A builder that cannot reach `github.com`
+receives them pushed, as before, without failure.
 :::
 
 ```yaml
@@ -216,34 +220,34 @@ as before, without failure.
 ```
 
 :::tip[When to declare `auto-build`]
-A host that builds itself no longer receives any closure. This is decisive for an
-isolated host behind a slow link that embeds a large package absent from the
-public cache, and it is the answer for a host of another architecture.
+A host that builds itself no longer receives any closure. This is decisive
+for an isolated host behind a slow link that carries a large package absent
+from the public cache, and it is the answer for a host of another architecture.
 
 The choice is made **per host**, never per zone&nbsp;: RAM and disk are
-properties of the machine. Trade-off to weigh&nbsp;: the derivations closure,
-several hundred MiB, goes up to it on each run that moves `nixpkgs`. The report's
-copy counters settle the case, not intuition.
+properties of the machine. Trade-off to weigh&nbsp;: the derivation closure,
+several hundred MiB, is uploaded to it on every run that bumps `nixpkgs`. The
+report's copy counters settle the case, not intuition.
 :::
 
 :::note[Automatic fallback]
-Builder unreachable, failing, or of an architecture incompatible with its
-target&nbsp;→ the build returns to the deployment machine. No host fails because
-of a delegation, and the report names the builder that actually built. A download
-that the builder's network misses (unresolved name, connection impossible) counts
-as a builder failure&nbsp;: fallback, and never a failure propagated to the other
-hosts.
+An unreachable or failed builder, or one whose architecture is incompatible with its
+target&nbsp;→ the build falls back to the deployment machine. No host fails
+because of delegation, and the report names the builder that actually built it.
+A download the builder's network fails (unresolved name, no connection possible)
+counts as a builder failure&nbsp;: fallback, and never a failure propagated to
+other hosts.
 :::
 
-The `--no-distributed-build` option brings everything back to the centre,
+The `--no-distributed-build` option brings everything back to the center,
 whatever the election. It is a debugging escape hatch&nbsp;: the rule comes from
 the fleet, the exception from the command line.
 
 :::caution[A zone without `harmonia` is costly]
-Without a zone cache, there is neither a local builder nor a common
-source&nbsp;: each host gets its closure pushed, one by one, from the deployment
-machine. The report lists these zones and the number of bytes pushed shows it.
-Declare a [`harmonia`](#binary-cache) on a host of the zone.
+Without a zone cache, there is no local builder and no common source&nbsp;: each
+host has its closure pushed to it, one by one, from the deployment machine.
+The report lists these zones and the number of bytes pushed shows it. Declare a
+[`harmonia`](#binary-cache) on a host in the zone.
 :::
 
 {/* t:p b140e2ce0eadf1058d08e62ea6b45ab657f3afb8135d13b213923d61ddf46539 */}
@@ -699,59 +703,59 @@ version of the tool knows how to send it. Add it in the meantime, after checking
 the delivery by hand.
 :::
 
-{/* t:p fdeb8b77cc7c001574b394ea24f09825516cb243c05b43cca28a4183223bff62 */}
+{/* t:p 9205a1a4137f9effcc9a47ab5f2c4c264a4f98ce6db66b44d4c598a8ecf3054d */}
 ## Binary cache
 
-Two services combine to avoid recompiling or re-downloading derivations on each
-deployment.
+Two services combine to avoid recompiling or re-downloading derivations on
+every deployment.
 
 | Service | Role |
 |---|---|
-| `harmonia` | Serves the local `/nix/store`, signed, **directly** to hosts (LAN, or VPN if it is `global`). |
+| `harmonia` | Serves the local, signed `/nix/store` **directly** to hosts (LAN, or VPN if `global`). |
 | `nix-cache` | Per-zone `nginx` proxy that caches the public `cache.nixos.org` cache on the gateway. |
 
-A `harmonia` host has a second role: it is the
-[elected builder](#distributed-build) of its zone, because it can serve what
-it builds.
+A `harmonia` host has a second role&nbsp;: it is the
+[elected builder](#distributed-builds) for its zone, because it knows how to
+serve what it builds.
 
-A host queries these sources in the following priority order. The first fetch
-from the Internet is thus pooled for the whole zone.
+A host queries these sources in the following priority order. The first
+retrieval from the Internet is thus shared across the whole zone.
 
 | Priority | Source | Scope |
 |---|---|---|
-| 20 | zone `harmonia` | LAN, what the zone has compiled |
-| 35 | zone `nix-cache` proxy | LAN, pooled mirror of the public cache |
-| 40 | `cache.nixos.org` direct | safety net if the gateway is down |
-| 45 | `global` `harmonia` | last resort, over the VPN |
+| 20 | Zone's `harmonia` | LAN, what the zone has compiled |
+| 35 | Zone's `nix-cache` proxy | LAN, shared mirror of the public cache |
+| 40 | Direct `cache.nixos.org` | Safety net if the gateway is down |
+| 45 | `global` `harmonia` | Last resort, over the VPN |
 
 :::note[How the order is guaranteed]
-Nix does not follow the order of the `substituters` list; it sorts caches by the
-priority each announces in its `nix-cache-info`. But these announced values are
-equal: all `harmonia` declare 30, and the proxy relaying `cache.nixos.org` as-is
-declares 40, like direct access to the public cache. DNF therefore sets the
-priority in the substituter URL (`?priority=35`), which overrides the announced
-value and makes the table order explicit.
+Nix does not follow the order of the `substituters` list, it sorts caches by the
+priority each announces in its `nix-cache-info`. Yet these advertised values are
+equal&nbsp;: all `harmonia` instances declare 30, and the proxy relaying
+`cache.nixos.org` as is declares 40, like direct access to the public cache.
+DNF therefore fixes the priority in the substituter URL (`?priority=35`), which
+overrides the advertised value and makes the table's order explicit.
 
-Two intended consequences. The zone proxy comes **before** direct access to the
-public cache, without which zone pooling would never happen. And a `global`
-`harmonia` comes **after** that public cache: `harmonia` serves an entire
-`/nix/store`, without being able to tell what it compiled from the rest, so a
-well-stocked host would capture all the traffic the public cache should serve. As
-a last resort, it is only queried for what `cache.nixos.org` does not have, that
-is, its own builds.
+Two intended consequences. The zone proxy goes **ahead of** direct access to
+the public cache, without which zone sharing would never happen. And a
+`global` `harmonia` goes **behind** that public cache&nbsp;: `harmonia` serves an
+entire `/nix/store`, with no way to distinguish what it compiled from the rest,
+so a well-stocked host would capture all the traffic the public cache should
+serve. As a last resort, it is consulted only for what `cache.nixos.org` does not
+have, that is, its own builds.
 :::
 
 :::note[A host does not use its own `harmonia`]
 This service serves its own `/nix/store`, so it can only provide paths already
-present locally. On this host, everything missing necessarily comes from another
-source: that is normal, its `harmonia` only benefits the **other** machines in the
-zone.
+present locally. On that host, everything missing necessarily comes from another
+source&nbsp;: that's normal, its `harmonia` benefits only the **other**
+machines in the zone.
 :::
 
 :::tip[Roaming host (multi-zone laptop)]
-A laptop that changes zone must not keep substituters pinned to its declared
-zone: unreachable elsewhere, they cost timeouts on every request. Declare it
-roaming:
+A laptop that changes zones must not keep substituters pinned to its declared
+zone&nbsp;: unreachable elsewhere, they cost a timeout on every request. Declare
+it roaming&nbsp;:
 
 ```yaml
 # etc/config.yaml
@@ -760,33 +764,34 @@ roaming:
 
 Its substituters become **neutral** names (`harmonia.dnf.internal`,
 `nix-cache.dnf.internal`) that each zone's DNS resolves to its own caches → the
-cache follows the machine. Outside any zone, immediate NXDOMAIN response → direct
-fallback to `cache.nixos.org`, with no delay. Signature keys being common to the
-whole network, nothing else to configure.
+cache follows the machine. Outside any zone, immediate NXDOMAIN response →
+direct fallback to `cache.nixos.org`, with no delay. Since the signing keys are
+shared across the whole network, nothing else to configure.
 
-Outside a zone, no cache in the fleet serves it: `fleet-update` therefore builds it
-on itself, like an [`auto-build`](#distributed-build) host. For a one-off
-move, the `darkone.service.nix-cache.roaming` option alone is enough.
+`fleet-update` has it built by the `harmonia` of the zone where it is
+connected, outside a zone by the deployment machine
+([detail](#distributed-builds)). For a one-off move, the
+`darkone.service.nix-cache.roaming` option alone is enough.
 :::
 
-**At installation**, `just install` hands the host's caches to the installer when
-the target address belongs to a zone network.
+**At installation**, `just install` hands the host's caches to the installer
+when the target address belongs to a zone's network.
 
-Outside a zone (public IP, box LAN) and for any gateway (its zone caches go
-through it), the installer only queries `cache.nixos.org`: the rest comes from the
-administration workstation.
+Outside a zone (public IP, router LAN) and for any gateway (its zone caches go
+through it), the installer queries only `cache.nixos.org`&nbsp;: the rest comes
+from the administration workstation.
 
 :::note[Activation]
 `harmonia` and `nix-cache` are [services](/en/doc/admin-guide/operate/services/)
-to activate on a host in the network (`nix-cache` on the zone gateway). The
-harmonia signing key is managed by
+to enable on a network host (`nix-cache` on the zone gateway). The harmonia
+signing key is managed by
 [sops](/en/doc/admin-guide/operate/secrets/) (`just configure-admin-host`).
 :::
 
 :::tip[Why a single-upstream proxy]
-`nix-cache` relays only **one** upstream (`cache.nixos.org`): it caches `narinfo`
-and `nar` as-is, signatures intact. No URL rewriting and no database, hence no
-HTTP 500 "invalid nar hash" error from the old `ncps` relay.
+`nix-cache` relays only **one** upstream (`cache.nixos.org`)&nbsp;: it caches
+`narinfo` and `nar` as is, signatures intact. No URL rewriting or database,
+so no HTTP 500 « invalid nar hash » error from the old `ncps` relay.
 :::
 
 {/* t:p 54036d97ac85014a52079c024508dd3fbf02c05c1a43782ae13514626aaf9fa1 */}
@@ -827,7 +832,7 @@ Two distinct mechanisms, combinable on the same host.
 | `auto-build` | `fleet-update`, at fleet build | The whole system closure of the host that declares it |
 
 `build-farm` relieves an admin machine of its long compilations.
-[`auto-build`](#distributed-build) removes a transfer to a host. They do
+[`auto-build`](#distributed-builds) removes a transfer to a host. They do
 not replace each other.
 :::
 

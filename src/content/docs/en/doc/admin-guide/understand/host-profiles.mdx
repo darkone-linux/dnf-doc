@@ -45,34 +45,37 @@ desktop -> laptop
 desktop -> umi
 ```
 
-{/* t:p e0e89e823c29b7c008898fd1abb753acb1a08a18c8058b4eca48d79036c31254 */}
+{/* t:p 0105b3f70f5dade57157d6c517b23da256c0d0ba709976861e877bb9011cf145 */}
 ## Profiles
 
-| Profile | Purpose | Inherits from | Provides |
+| Profile | Purpose | Inherits from | Adds |
 |---|---|---|---|
-| `minimal` | Base for every host | | Hardware, firewall, i18n, zsh, sudo |
+| `minimal` | Base of every host | | Hardware, firewall, i18n, zsh, sudo |
 | `server` | Headless server | `minimal` | No sleep, watchdog, limited boot |
 | `desktop` | Workstation | `minimal` | GNOME, multimedia, office suite |
 | `laptop` | Laptop | `desktop` | Battery, sensors, thermald |
-| `umi` | Accessible workstation | `desktop` | Autologin, uinput, Tobii udev |
+| `umi` | Accessible workstation | `desktop` | Autologin, uinput, udev Tobii |
 | `portable` | Bootable USB drive | `minimal` | Extended hardware drivers |
 | `gateway` | Zone gateway | `server` | Router, firewall, DNS/DHCP, VPN |
 | `hcs` | VPN coordination | `server` | Headscale + shared services |
 | `vm` | Virtual machine | `server` | Guest tools (VirtualBox/QEMU/Xen) |
-| `ai-space` | AI space (agents) | `server` | Secrets isolated from the fleet; its `users` form the Kanidm group `space-<host>` |
+| `ai-space` | AI space (agents) | `server` | Secrets isolated from the fleet; its `users` form the Kanidm group `space-<hôte>` |
 
-Every host loads the full set of firmwares, except a virtual machine&nbsp;:
-`just install` and `just copy-hw` detect it, whatever its profile
+Every host loads all firmware, except for a virtual machine&nbsp;:
+`just install` and `just copy-hw` detect it, regardless of its profile
 (0.8 GiB less to download).
 
 Workstations (`desktop`, `laptop`) print via CUPS and network discovery,
 without proprietary drivers. For all drivers (HP, Brother, Canon, Epson,
-Samsung), including on a laptop that already had them:
+Samsung), including on a laptop that already had them&nbsp;:
 
 ```nix
 # usr/machines/<hôte>/configuration.nix
 darkone.service.printing.loadAll = true;
 ```
+
+Network discovery stops at the zone&nbsp;: for a printer installed across
+the entire fleet, see [Share a network printer](/en/doc/how-to/admin/network-printer/).
 
 {/* t:p 8e8c875a21edff3916f1840f55da250b12833b4f26a3d9a40b99f475e5e2cc42 */}
 ## Choosing a profile

@@ -7,20 +7,20 @@ sidebar:
 {/* t:translated-from en */}
 {/* t:h 5179e184d70340082521af76bcb76905bd1e829183cab37a757db0598c343b4c */}
 
-{/* t:p 7cdde402e9396b0d7fdbd4fcc8c81f1144c847e078cc919ee8d98c1a840c2901 */}
-Proxy de cache binaire Nix par zone (`proxy_cache` de nginx).
+{/* t:p ee030af963b2e22a0fb157a5e4023acb054478f95d87e15ac0a2eba797ac8ef0 */}
+Proxy de cache binaire Nix par zone (nginx `proxy_cache`).
 
-Met en cache le cache Nix public (`cache.nixos.org`) sur la passerelle de la zone : un déploiement sur toute la flotte ne télécharge chaque closure depuis le WAN qu'une fois, puis la sert sur le LAN à tous les autres hôtes. Les chemins construits localement sont servis directement par `harmonia` (voir `harmonia.nix`) ; ce proxy ne se place jamais devant harmonia.
+Met en cache le cache Nix public (`cache.nixos.org`) sur la passerelle de zone afin qu'un déploiement sur tout le parc récupère chaque fermeture une seule fois depuis le WAN, puis la serve sur le LAN à tous les autres hôtes. Les chemins construits localement sont servis directement depuis `harmonia` (voir `harmonia.nix`)&nbsp;; ce proxy ne frontalise jamais harmonia.
 
-:::note[Pourquoi nginx et pas un proxy réécrivant]
-Un point de terminaison de cache ne dessert qu'**un seul** amont. Un `narinfo` et son `nar` sont deux requêtes distinctes, et l'URL du `nar` ne dépend pas de l'amont : un proxy multi-amont doit donc réécrire les URL des `narinfo` dans son propre espace de noms et les suivre dans une base de données (c'est l'approche de l'ancien proxy `ncps`, source de ses erreurs HTTP 500 « invalid nar hash » récurrentes). Avec un seul amont, il n'y a pas d'ambiguïté : nginx met en cache `narinfo` et `nar` tels quels, les signatures passent intactes et les clients les vérifient. Pas de réécriture, pas de base de données, et ce bug ne peut pas survenir par construction.
+:::note[Pourquoi nginx et non un proxy de réécriture]
+Un point d'accès au cache frontalise exactement **un** upstream. Un `narinfo` et son `nar` sont deux requêtes distinctes et l'URL du `nar` est indépendante de l'upstream, donc un proxy multi-upstream doit réécrire les URL `narinfo` dans son propre espace de noms et les suivre dans une base de données (l'approche de l'ancien proxy `ncps` et la source de ses erreurs HTTP 500 récurrentes "invalid nar hash"). Avec un seul upstream, il n'y a aucune ambiguïté&nbsp;: nginx met en cache `narinfo` + `nar` verbatim, les signatures passent intactes et les clients les vérifient. Aucune réécriture, aucune base de données, aucun bug de ce type par construction.
 :::
 
 :::tip[Topologie]
-- server : la machine passerelle qui déclare `nix-cache` dans `config.yaml` (une par zone). Fait tourner nginx sur l'IP interne, port `network.ports.nixCache`.
-- clients : tous les hôtes de la zone locale. Leurs substituters deviennent les instances harmonia de la zone (en direct, LAN/tailnet) plus ce proxy.
-- clients itinérants (`roaming = true`, défini par la fonctionnalité d'hôte `roaming`) : hôtes nomades déplacés entre zones. Leurs substituters sont les noms neutres par rapport à la zone (`harmonia.dnf.internal`, `nix-cache.dnf.internal`) que le DNS de chaque zone résout vers ses propres services de cache (voir `service/dnsmasq.nix`), si bien que le cache suit l'ordinateur portable. `fleet-update` construit un tel hôte sur lui-même.
-- hôtes de la zone `global` (`www`, un VPS de datacenter) : pas de LAN, pas de passerelle, donc pas de proxy. Ils utilisent le harmonia `global` via le tailnet et la clé de flotte, sans laquelle ils ne peuvent rien télécharger de ce que la flotte a construit.
+- serveur&nbsp;: l'hôte passerelle qui liste `nix-cache` dans `config.yaml` (un par zone). Exécute nginx sur l'IP interne, port `network.ports.nixCache`.
+- clients&nbsp;: tous les hôtes de la zone locale. Leurs substituteurs deviennent les instances harmonia de la zone (direct, LAN/tailnet) plus ce proxy.
+- clients itinérants (`roaming = true`, défini par la fonctionnalité d'hôte `roaming`)&nbsp;: hôtes nomades déplacés entre zones. Leurs substituteurs sont les noms neutres vis-à-vis de la zone (`harmonia.dnf.internal`, `nix-cache.dnf.internal`) que le DNS de chaque zone résout vers ses propres services de cache (voir `service/dnsmasq.nix`), afin que le cache suive l'ordinateur portable. `fleet-update` résout ce nom sur l'hôte pour le construire sur le harmonia de la zone où il se trouve&nbsp;; à distance, sur le déployeur.
+- hôtes de la zone globale (`www`, un VPS de centre de données)&nbsp;: pas de LAN, pas de passerelle, donc pas de proxy. Ils utilisent le harmonia `global` via le tailnet et la clé du parc, sans laquelle ils ne peuvent récupérer aucun élément construit par le parc.
 :::
 
 {/* t:p 49b5e8d303b8b3fa1f35592a34456955b05769917e23868e684572718c4bf240 */}
