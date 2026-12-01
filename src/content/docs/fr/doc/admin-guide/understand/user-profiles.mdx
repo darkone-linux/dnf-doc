@@ -90,6 +90,8 @@ Une présentation orientée usage figure dans le
 | Terminal | techniques | Ghostty, premier favori du dash et Ctrl+Alt+T |
 | Dossier « Réseau local » | `nix-admin`, hôte admin | *Doc DNF*, *Premiers pas* (la page d'accueil), *Sources du réseau* (terminal dans `/etc/nixos`) |
 | Element (Matrix) | tous sauf `minimal`, `baby` | Lancé masqué si le réseau a Matrix |
+| Recherche de fichiers | tous | Dossier personnel entier, dépôts git compris |
+| `~/src` | techniques | Hors de la recherche de fichiers |
 
 :::note[Dash verrouillé]
 La liste des favoris (`favorite-apps`) est verrouillée pour tout l'hôte&nbsp;:
@@ -225,3 +227,17 @@ Ghostty, tmux, zellij et vim n'utilisent qu'un presse-papier, celui de GNOME
 Avec du texte dans le presse-papier, Ctrl+V n'atteint plus l'application :
 bloc visuel de vim avec Ctrl+Q, page suivante de nano avec la touche Page
 suivante. Une image lui parvient toujours (capture collée dans Claude Code).
+
+### Un fichier reste introuvable dans la recherche
+
+La recherche de GNOME s'appuie sur l'index LocalSearch. Un fichier en est
+absent quand&nbsp;:
+
+- lui ou un dossier parent est caché (`.git/`, `.cache/`…) ;
+- un dossier parent s'appelle `node_modules`, `vendor`, `po`, `CVS`, `core-dumps` ou `lost+found` ;
+- un dossier parent contient `.trackerignore`, `.nomedia` ou `.hg` (`~/src` des profils techniques) ;
+- il est hors du dossier personnel : *Paramètres → Recherche → Emplacements de la recherche*.
+
+`localsearch info <fichier>` indique s'il est indexé. Après un changement
+d'emplacements ou d'exclusions, `localsearch reset --filesystem` relance une
+indexation complète.
