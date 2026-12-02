@@ -7,19 +7,32 @@ sidebar:
 {/* t:translated-from en */}
 {/* t:h d9ffd49f08ba4ce9c144f6f89e53acdc834155854578c0fe76b49c2451f1b07f */}
 
-{/* t:p ef768079e79ae9530ac97db9a7539a1b201cff95bb239267419e9c525cee3085 */}
-Environnement gnome préconfiguré avec ses dépendances.
+{/* t:p e7c769efd61e5faaf98260ad9d31549149bee73b57e2e0b0f252f9fdb7f0b924 */}
+Environnement GNOME préconfiguré avec ses dépendances.
 
-:::note[Trousseau de session après `just passwd`]
-PAM déverrouille le trousseau de session avec le mot de passe de session, que le changement fait par l'administrateur ne peut pas rechiffrer (l'ancien mot de passe&nbsp;est inconnu). La prochaine connexion par mot de passe déplace le trousseau vers `~/.local/share/keyrings.sealed/` : GNOME le recrée, vide, sur le nouveau mot de passe. Aucune invite.
+:::note[Keyring de connexion après `just passwd`]
+PAM déverrouille le keyring de connexion avec le mot de passe de session, qu'un changement
+effectué par l'administrateur ne peut pas rechiffrer (l'ancien mot de passe est inconnu). La
+connexion suivante par mot de passe déplace le keyring vers `~/.local/share/keyrings.sealed/`&nbsp;: GNOME
+le recrée, vide, sur le nouveau mot de passe. Aucune invite.
 :::
 
-:::caution[Secrets du trousseau mis de côté à chaque changement de mot de passe administrateur]
-Les applications redemandent leurs identifiants&nbsp;; Element Desktop perd sa session (réparation&nbsp;: `operate/users.mdx`). Désactivation, pour un trousseau ayant son propre mot de passe&nbsp;: `darkone.home.gnome.keepKeyring`.
+:::caution[Secrets du keyring mis de côté à chaque changement de mot de passe admin]
+Les applications redemandent une fois leurs identifiants&nbsp;; Element Desktop perd sa session
+(réparation&nbsp;: `operate/users.mdx`). Pour refuser, avec un keyring doté de son propre
+mot de passe&nbsp;: `darkone.home.gnome.keepKeyring`.
 :::
 
-:::note[Trousseau de session sans mot de passe]
-Les utilisateurs ayant `darkone.home.gnome.passwordlessKeyring` ignorent `pam_gnome_keyring` à l'authentification&nbsp;: un mot de passe chiffrerait leur trousseau non chiffré à sa prochaine écriture.
+:::note[Keyring de connexion sans mot de passe]
+Les utilisateurs avec `darkone.home.gnome.passwordlessKeyring` ignorent `pam_gnome_keyring`
+à l'authentification&nbsp;: un mot de passe rechiffrerait leur keyring en clair à sa prochaine écriture.
+:::
+
+:::note[Recherche de fichiers]
+LocalSearch indexe tout le dossier personnel, dépôts git compris (`.git/` ignoré).
+Les utilisateurs ajustent les emplacements dans *Paramètres → Recherche*&nbsp;; un fichier `.trackerignore`
+exclut un dossier (`~/src` des utilisateurs avancés). Nautilus cherche dans les noms de fichiers&nbsp;;
+sa fenêtre de recherche ajoute le contenu à la demande.
 :::
 
 {/* t:p 2fe96ad3e48edb1e85391c999e79acbc4ddbc7908ffab0becbbb30578383866f */}

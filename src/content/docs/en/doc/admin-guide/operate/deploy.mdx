@@ -270,10 +270,10 @@ network:
 
 Profiles separated by `:`, `[others]` designates the unlisted profiles. Optional block&nbsp;: without it, the tool applies the values above. The `--deployment-order` and `--critical-profiles` options take precedence over `config.yaml`.
 
-{/* t:p 214dd9d0d8b581abe98af854adfac1e1807d76c7b9845729d97a41c04566c4b9 */}
-### Timing and monitoring
+{/* t:p 78b81b5542905bf66a6b681343444bbda4ed836f46ef01b7bb42e0b83c34c7c4 */}
+### Delays and monitoring
 
-Two other optional blocks in `config.yaml` set the durations&nbsp;:
+Two other optional blocks in `config.yaml` control the durations:
 
 ```yaml
 # etc/config.yaml
@@ -282,17 +282,16 @@ network:
     pingInterval: 15
     timeouts:
       build: 10800
-      ssh: 30
 ```
 
 | Key | Role | Default |
 |---|---|---|
-| `pingInterval` | Seconds between two presence probes | `15` |
-| `timeouts.<key>` | Maximum duration of an operation, in seconds | depends on the operation |
+| `pingInterval` | Seconds between two presence checks | `15` |
+| `timeouts.<clé>` | Maximum duration of an operation, in seconds | depends on the operation |
 
-`timeouts` keys, in the order of the rollout&nbsp;:
+Keys in `timeouts`, in order of execution:
 
-| `timeouts.<key>` | Default (s) |
+| `timeouts.<clé>` | Default (s) |
 |---|---|
 | `flakeUpdate` | 300 |
 | `clean` | 60 |
@@ -308,8 +307,7 @@ network:
 | `killGrace` | 10 |
 
 :::note[An unknown key stops generation]
-`just generate` checks key names and refuses a zero or negative duration&nbsp;:
-a typo would otherwise silently fall back to the default value.
+`just generate` checks key names and refuses a zero or negative delay: a typo would otherwise silently fall back to the default value.
 :::
 
 {/* t:p 99d045f2da864a2a62675432f5b261163caaaa11d7dea2034ff2be4239620384 */}
@@ -376,33 +374,36 @@ indicator: `under repair` in yellow during deterministic repair,
 `AI analysis` and `AI repair` in magenta when the AI takes over.
 :::
 
-{/* t:p 2c3384ba13366ddd2216784bfd722ee28528c2237a8f297c349b3722644b335e */}
+{/* t:p f95dcf6cb4099d0a5d79718c4fc50cf9877a526361b2adcc75f53c3fac7af4d7 */}
 ### AI analysis
 
-The AI **explains** a failure: it reads the launch state, the logs and, if needed, the code, then produces an analysis in plain language. With `--ai-error-action repair` it can then **act**: on failed units, or on the code (see [Repair a service](#repairing-a-service)). An analysis that fails, exceeds its timeout or its budget leaves the host exactly where it was.
+AI **explains** a failure: it reads the run state, logs, and if needed the code, then produces a plain-language analysis. With `--ai-error-action repair` it can then **act**: on failed units, or on the code (see [Repairing a service](#repairing-a-service)). An analysis that fails, times out, or exceeds its budget leaves the host exactly where it was.
 
-Two options control it, **both set to `none` by default**: nothing is sent to an AI until it is requested. A third chooses the tool.
+Two options control it, **both set to `none` by default**: nothing is sent to an AI until you ask for it. A third chooses the tool.
 
 | Option | Default | Role |
 |---|---|---|
-| `--ai-analysis none\|passive\|active` | `none` | Analysis depth, and end-of-launch synthesis in the report |
+| `--ai-analysis none\|passive\|active` | `none` | Analysis depth, and end-of-run summary added to the report |
 | `--ai-error-action none\|analysis\|repair` | `none` | What the AI does when a host fails |
-| `--ai-model <outil>[:<modèle>][@<effort>]` | `claude:opus@high` | Tool and model, for example `opencode:ollama/qwen3:32b` |
-| `--ai-context <texte>` | none | Instruction or context added to all AI prompts |
+| `--ai-model <tool>[:<model>][@<effort>]` | `claude:opus@high` | Tool and model, for example `opencode:ollama/qwen3:32b` |
+| `--ai-context <text>` | none | Instruction or context added to all AI prompts |
+| `--ai-commit-message` | disabled | Subjects of update commits written by the AI |
 
 ```sh
-just fleet-update --ai-analysis passive          # rapport enrichi, rien de plus
-just fleet-update --ai-error-action analysis     # chaque échec est expliqué
+just fleet-update --ai-analysis passive          # enriched report, nothing more
+just fleet-update --ai-error-action analysis     # each failure is explained
 ```
 
-For example, `--ai-context "Répondre en français et rester concis."` guides the style of the answers. To avoid repeating it at each launch, set it once for the host with the module's `aiContext` option: it writes it to `/etc/fleet-update/ai-context`, which every launch reads, `just fleet-update` as well as the timer. The `--ai-context` option takes precedence over this file. On resume, the context of the initial launch is reused; an explicit `--ai-context` replaces it.
+For example, `--ai-context "Reply in French and stay concise."` guides the style of responses. To avoid repeating it on every run, set it once for the host with the `aiContext` module option: it writes it to `/etc/fleet-update/ai-context`, which every run reads, both `just fleet-update` and the timer. The `--ai-context` option takes precedence over this file. On resume, the context from the initial run is reused; an explicit `--ai-context` replaces it.
 
 ```nix
-# usr/machines/<hôte>/configuration.nix
-darkone.admin.fleet-update.aiContext = "Répondre en français et rester concis.";
+# usr/machines/<host>/configuration.nix
+darkone.admin.fleet-update.aiContext = "Reply in French and stay concise.";
 ```
 
-The fleet's default model is set in `config.yaml`, the option takes precedence:
+`--ai-commit-message` makes the AI summarize each update commit: local commits since the previous run, changed flake inputs, and `dnf/` commits brought into the project. No valid response → usual message.
+
+The default model for the fleet is set in `config.yaml`; the option takes precedence:
 
 ```yaml
 # etc/config.yaml
@@ -411,7 +412,7 @@ network:
     aiModel: "claude:opus@high"
 ```
 
-**AI tools are not a dependency of the tool.** `claude` and `opencode` are looked up in the `PATH`; the module's `aiPackages` option puts them there for the daily launch. Absent or refused&nbsp;→ a warning in the launch stream, a note in the report, and the rest proceeds without AI.
+**AI tools are not a dependency of the tool.** `claude` and `opencode` are looked for in `PATH`; the module's `aiPackages` option adds them there for the daily run. If they are missing or refused → a warning during the run, a note in the report, and the rest proceeds without AI.
 
 {/* t:p e3247543ece0e12ab348f73767b648fb99f9b90567096cfe61a29e701d72f1cd */}
 #### What the AI is allowed to do
