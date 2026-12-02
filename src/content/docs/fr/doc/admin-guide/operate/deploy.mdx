@@ -404,6 +404,7 @@ part vers une IA tant qu'on ne l'a pas demandé. Une troisième choisit l'outil.
 | `--ai-error-action none\|analysis\|repair` | `none` | Ce que l'IA fait quand un hôte échoue |
 | `--ai-model <outil>[:<modèle>][@<effort>]` | `claude:opus@high` | Outil et modèle, par exemple `opencode:ollama/qwen3:32b` |
 | `--ai-context <texte>` | aucun | Consigne ou contexte ajouté à tous les prompts IA |
+| `--ai-commit-message` | désactivé | Sujets des commits de mise à jour écrits par l'IA |
 
 ```sh
 just fleet-update --ai-analysis passive          # rapport enrichi, rien de plus
@@ -422,6 +423,10 @@ remplace.
 # usr/machines/<hôte>/configuration.nix
 darkone.admin.fleet-update.aiContext = "Répondre en français et rester concis.";
 ```
+
+`--ai-commit-message` fait résumer par l'IA chaque commit de mise à jour&nbsp;:
+commits locaux depuis la précédente, entrées de flake changées, et commits de
+`dnf/` apportés au projet. Pas de réponse valide&nbsp;→ message habituel.
 
 Le modèle par défaut du parc se pose dans `config.yaml`, l'option prime&nbsp;:
 
