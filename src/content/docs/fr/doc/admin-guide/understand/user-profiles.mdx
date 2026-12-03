@@ -145,6 +145,31 @@ Repasser l'option à `null` laisse l'extension en place : la retirer via
 *Outils → Gestionnaire des extensions*.
 :::
 
+## Logseq
+
+[Logseq](https://logseq.com) existe en deux éditions, installables côte à côte
+avec `darkone.home.office.enableProductivity` (actif par défaut pour `student`
+et `teenager`).
+
+| Édition | Graphes | Menu |
+|---|---|---|
+| `db` (défaut) | Base SQLite, rapide sur gros graphes | *Logseq* |
+| `og` | Fichiers Markdown | *Logseq OG* |
+
+```nix
+# usr/users/<login>/default.nix
+darkone.home.office.logseq = [ "db" "og" ]; # [ ] : aucune
+```
+
+L'édition `db` est publiée en bêta par Logseq et fournit aussi la commande
+`logseq`. Ses graphes sont dans `~/logseq/graphs`, à sauvegarder.
+
+:::caution[Graphes de l'ancien Logseq]
+Les versions précédentes de DNF installaient Logseq 0.10 (Markdown). Ses
+graphes ne réapparaissent pas seuls&nbsp;: les rouvrir dans `og` ou les
+importer dans `db`, voir [Retrouver mes graphes Logseq](/fr/doc/how-to/user/logseq/).
+:::
+
 {/* t:p d765e12e7737690632e825a6545b1fbb033fe16f7fae0e881832d3ae8c0d2d8e */}
 ## Applications lourdes à la demande
 

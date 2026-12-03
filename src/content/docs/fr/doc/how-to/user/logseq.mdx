@@ -1,0 +1,89 @@
+---
+title: Retrouver mes graphes Logseq
+sidebar:
+  label: Logseq
+  order: 5
+lang: fr
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Mon poste propose [Logseq](https://logseq.com) en deux éditions, qui ne
+partagent ni leurs réglages ni leurs graphes&nbsp;:
+
+| Édition | Mes notes sont | Pour |
+|---|---|---|
+| *Logseq* | dans une base de données | la vitesse, les gros graphes |
+| *Logseq OG* | dans des fichiers Markdown | des fichiers lisibles partout |
+
+Un graphe créé avec l'ancien Logseq (version 0.10) n'apparaît dans aucune des
+deux au premier lancement. Mes fichiers sont intacts&nbsp;: il suffit de les
+rouvrir, ou de les importer.
+
+:::caution[À valider]
+Procédures écrites d'après Logseq 2.0.2 et Logseq OG 1.0, pas encore éprouvées
+sur un poste DNF.
+:::
+
+## Le rouvrir dans Logseq OG
+
+Je garde mes fichiers Markdown, comme avant.
+
+<Steps>
+
+1. **Ouvrir Logseq OG**
+
+   Il démarre sur l'écran d'accueil, sans graphe.
+
+2. **Choisir le dossier**
+
+   *Choisissez un dossier*, puis le dossier de mon graphe (celui qui contient
+   `pages` et `journals`).
+
+</Steps>
+
+## L'importer dans Logseq
+
+L'import crée un **nouveau** graphe en base de données&nbsp;: le dossier
+Markdown d'origine reste intact.
+
+<Steps>
+
+1. **Ouvrir l'import**
+
+   Dans Logseq, menu *⋯* de la barre d'outils, puis *Importer*.
+
+2. **Choisir le dossier**
+
+   *Fichier vers graphe DB*, puis le dossier de mon graphe.
+
+3. **Nommer le graphe**
+
+   Je saisis le *Nouveau nom du graphe* et je lance l'import.
+
+</Steps>
+
+## FAQ
+
+### Où sont rangés mes graphes Logseq&nbsp;?
+
+Dans `~/logseq/graphs`, un dossier par graphe. Logseq est encore en bêta&nbsp;:
+je garde ce dossier dans mes sauvegardes.
+
+### Logseq OG n'est pas dans mon menu
+
+Mon administrateur l'ajoute à mon compte en une ligne.
+
+### Garder mes extensions de l'ancien Logseq
+
+Avant le **premier** lancement de Logseq OG, Logseq fermé, je déplace l'ancien
+dossier de réglages&nbsp;: mes graphes, réglages et extensions y sont aussitôt.
+
+```sh
+mv ~/.logseq ~/.logseq-og
+```
+
+### Versionner mes notes avec git
+
+Un graphe en base de données ne se versionne pas avec git. Pour un suivi git,
+je reste en Markdown, dans Logseq OG.
