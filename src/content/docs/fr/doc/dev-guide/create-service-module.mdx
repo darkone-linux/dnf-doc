@@ -11,9 +11,9 @@ import { Steps, Aside } from '@astrojs/starlight/components';
 {/* t:main */}
 {/* t:h 0969d11dc450cffcc65ad681249ef027be7f9cccb52293f0b3abbe118357456c */}
 
-{/* t:p d5e8e3db6b50ebb39c9581e589f500582f7d9d352e945f043f1b16da7f86999d */}
+{/* t:p c2d00ceee8d1de9b40825221e74887ddd802ccf8683e2c3f9d2560146b698e53 */}
 Un **module "service"** DNF câble un logiciel auto-hébergé (web UI, API,
-stockage…) dans le framework : reverse proxy, page d'accueil, persistance,
+stockage…) dans le framework : reverse proxy, page d'accueil,
 pare-feu, SSO et activation par hôte. Cette page décrit la création et la
 maintenance d'un tel module, de l'en-tête au commit, avec le module
 `oxicloud` comme fil rouge.
@@ -64,7 +64,7 @@ paramètres déclarés dans `etc/config.yaml`, résolus par le framework via
 `dnfLib.extractServiceParams`. Voir [Activation par hôte](#enregistrement-et-activation).
 </Aside>
 
-{/* t:p 39c1e7d40a9083fc070b39d990424dffb66f3673b1a72e29227642a1f3fdec8c */}
+{/* t:p 85689dbccee7631b6eb93c3098b710f5bc705ef24c403de9701aac573ef22235 */}
 ### Structure de `config`
 
 Toujours `lib.mkMerge` de deux blocs :
@@ -105,7 +105,6 @@ module: "Module <nom>.nix" {
 
 incond: "Bloc inconditionnel toujours évalué" {
   proxy: Reverse proxy
-  persist: Persistance
   oauth2: OAuth2
 }
 
@@ -142,7 +141,7 @@ Un module du framework atteint les fichiers consumer (`usr/secrets/…`,
 {/* t:p 87e14a0e85d4a423956560abb4ef0c2d28af6a1abfae3394ebc0080188da6477 */}
 ## Enregistrement et activation
 
-{/* t:p 9221473bae5581fa4952ba0835c27a81c72546f53a8a88d310c87c9f914a719b */}
+{/* t:p e529f9272be1d3efe08d4e01cb4d670de009d2e14631b0de414b0c2c31aa01f3 */}
 ### Exposition du service
 
 Le bloc **inconditionnel** déclare `darkone.system.services.service.<nom>`, lu
@@ -152,16 +151,11 @@ par `modules/system/services.nix` (registre, page d'accueil) et ses sous-modules
 ```nix
 darkone.system.services.service.oxicloud = {
   inherit defaultParams;                 # title / description / icon homepage
-  persist = {
-    dirs = [ oxCfg.dataDir ];            # données du service
-    dbDirs = [ config.services.postgresql.dataDir ];
-  };
   proxy.servicePort = srvPort;           # Caddy proxifie vers ce port
 };
 ```
 
 - `proxy.servicePort` : port HTTP interne ; le reverse proxy Caddy s'y connecte
-- `persist.{dirs,dbDirs,varDirs,mediaDirs,…}` : chemins persistés / sauvegardés.
 - `defaultParams` : métadonnées par défaut (`title`, `description`, `icon`),
   surchargeables depuis `config.yaml`. L'`icon` utilise le slug
   [selfh.st](https://selfh.st/icons/) (préfixé `sh-` par le framework).
@@ -177,6 +171,12 @@ defaultParams = {
 Les protocoles servis sur le même port HTTP (WebDAV, CalDAV, CardDAV pour
 OxiCloud) passent naturellement par l'unique vhost Caddy : rien de spécial à
 configurer.
+
+:::caution[Plus d'options `persist`]
+Les options `persist.*` du registre, jamais lues, sont supprimées&nbsp;: les
+retirer d'un module qui les posait. La sauvegarde prend `/` entier, bases
+comprises, cf. [Sauvegardes](/fr/doc/admin-guide/maintain/backup/).
+:::
 
 {/* t:p f3cfa4331d8f5c3ab7ade4b8df3a96fa764d22ab5cf9493a9e3e26a1890e7b61 */}
 ### Activation par hôte
@@ -298,7 +298,7 @@ synchronisés. Pour un service web, s'appuyer sur le reverse proxy automatique
 d'ACME manuel.
 </Aside>
 
-{/* t:p a1ae86ae2dc293a9864a5933ab1e6dc10528bc2bd564a0ea7ff245a8dfaf4d9e */}
+{/* t:p 34097b331274df05deb7bd897fae60897e1500e1de3659fd7cca7b30fc31385e */}
 ### PostgreSQL local
 
 Beaucoup de modules upstream exposent un drapeau de création de base locale.
@@ -306,11 +306,11 @@ Pour OxiCloud, l'option suffit (auth peer via socket) :
 
 ```nix
 services.oxicloud.createLocalDatabase = true;   # crée base + rôle « oxicloud »
-services.postgresqlBackup.enable = true;        # sauvegarde
 ```
 
-Persister le `dataDir` PostgreSQL via `persist.dbDirs` (voir plus haut). À
-défaut d'option upstream, créer base et rôle à la main (cf. `matrix.nix`).
+Rien à poser pour la sauvegarde&nbsp;: tout hôte PostgreSQL exporte ses bases
+(cf. [Sauvegardes](/fr/doc/admin-guide/maintain/backup/)). À défaut d'option
+upstream, créer base et rôle à la main (cf. `matrix.nix`).
 
 {/* t:p cb89811f7cef71425cb6cd6a8f7773224e409bff33101b4987d132cc7b31a541 */}
 ### Secrets sops

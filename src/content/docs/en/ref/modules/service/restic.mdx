@@ -7,7 +7,7 @@ sidebar:
 {/* t:main */}
 {/* t:h 9514202cf0f53be27ef04d24bf756cfe350a132490454229fe98808644853688 */}
 
-{/* t:p a4db4035256e603c367617a023e4caf68fbd1b8ac234c21bcf0e99564e662804 */}
+{/* t:p 533715110b54a156dacd84be520a439ae3e3d01e5d3afb3c483632c44e19c336 */}
 Restic backup module: REST server + per-host backup targets.
 
 :::tip[Two roles, one module]
@@ -61,6 +61,14 @@ SystemdUnitFailed, no quarter-hour of restic retries, and no `initialize`
 creating an empty repo against a dead endpoint. The missing backup still
 surfaces, through ResticBackupStale / ResticBackupCritical, which watch the
 last successful run.
+:::
+
+:::note[Databases are backed up as dumps]
+A database copied while it runs may not restore. Every host running
+PostgreSQL dumps all of its databases to `/var/backup/postgresql`: right
+before each `system` job, or nightly without one. Vaultwarden copies its
+SQLite base to `/var/backup/vaultwarden`. Restore from these dumps, not
+from `/var/lib`.
 :::
 
 :::note[Cloud sync folders are never backed up]

@@ -1,0 +1,52 @@
+---
+title: "Version 0.6.4"
+description: "DNS and printing options with service fixes"
+sidebar:
+  label: "0.6.4"
+lang: en
+prev:
+  link: /en/changelog/v0-6-3/
+  label: "Version 0.6.3"
+---
+
+{/* t:main */}
+{/* t:h 2975ba9a68eafd4ab1d7dcb4272f9dd4c7ceef9793094d91807e75166ca2fe67 */}
+
+{/* t:p 2896b249bdd28d7b287eee94e11782a76a162e445911f420d6304e2e8cac91d9 */}
+Released on **2026-12-02**: DNS and printing options with service fixes.
+
+[Changes on GitHub](https://github.com/darkone-linux/darkone-nixos-framework/compare/v0.6.3...v0.6.4) · [All versions](/en/changelog/)
+
+{/* t:p 43aa61b6ab0f268eea94a71093c97b448e6656544fa2be6ecaa5362cd80f08c4 */}
+## Added
+
+- **dns**: Select public resolvers fleet-wide with darkone.system.dns
+- **printing**: Add networkPrinters option for fleet-wide queues
+- **gnome**: Index the whole home in LocalSearch, git repos included
+- **gnome**: Nautilus searches file names by default, contents on demand
+- **zsh**: Add a locate alias to localsearch search when plocate is absent
+
+{/* t:p 84cf1a6e1d3b8f05cf644ddf1ebc17ff4296a2d0ce3cbdfcfc60823836928b61 */}
+## Fixed
+
+- **headscale**: Create the unbound view directory before unbound boots
+- **virtualbox**: Backport host module fixed by nixpkgs#594659
+- **nix-cache**: Allow non-local bind so nginx survives network restarts
+- **home-manager**: Silence the release check of nixpkgs-unstable + HM master
+- **qemu**: Reject a Wi-Fi bridge port, document stale NM profiles
+
+{/* t:p 17ebf8db0eb45fd914b3e29ce5b462a07f33e5609588c4c8daf4289288efcfdb */}
+## Removed
+
+- **dns**: Drop Quad9, which refuses French queries since 2026-11-24
+- **virtualbox**: Drop module signing overlay, nixpkgs signs them
+
+{/* t:p 799808caa736c071ab951f65d9cb0be1edbc3f7e9bd564cddf98e93f842ca58d */}
+## Documentation
+
+- **fleet-update**: Roaming host built on the harmonia of the zone it sits in
+
+{/* t:p 22a7cff85e9304acd81c1f5b4988421650c551faf233e17f849b98b0c2e7c390 */}
+## Dependencies
+
+- fleet-update v0.9.0

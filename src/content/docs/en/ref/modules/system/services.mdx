@@ -7,14 +7,13 @@ sidebar:
 {/* t:main */}
 {/* t:h 69956529eb92dafb2d081a08b1c1be4cd19705d384b6cee2e146e3f3cc6ee44a */}
 
-{/* t:p 1aa4c3d435f60a395f8e7618c7502735a27eb3cb6b6bd6ab82a8e28788d79ecc */}
+{/* t:p 4beb47491f5c7a8e17d30bc23bd2aed185f4991fe7bdc4a3b571ba1968c35a6f */}
 DNF service registry: every service module registers here, and the registry
 is resolved against the network topology.
 
 :::caution[Special internal module]
 The resolved registry (`darkone.system.services.resolved`) feeds the
-homepage sections and the sub-modules below. `persist.*` entries are the
-folders and files to back up.
+homepage sections and the sub-modules below.
 :::
 
 Sub-modules (`services/`):
@@ -68,7 +67,7 @@ apps): a personal tailnet device is identified by tailscaled
 Tagged machines, unknown addresses, off-tailnet clients: the SSO, unchanged.
 :::
 
-{/* t:p 1d438f58e36cd0f2cc1f9008b29dc65960b98d7a39860b98177d7952d736f89c */}
+{/* t:p 2b7b7406e8d06cb26ba18ae4da184d9508bb35441097877cec6ad1e309fa84c4 */}
 ## Options
 
 * **enable** `bool` Enable DNF services manager to register and expose services
@@ -85,12 +84,6 @@ Tagged machines, unknown addresses, off-tailnet clients: the SSO, unchanged.
     * **href** `str` Calculated URL of the service before the reverse proxy
     * **ip** `str` Calculated IP to contact the service
   * **displayOnHomepage** `bool` Display a link on homepage
-  * **persist.dirs** `listOf str` Service persistant dirs
-  * **persist.files** `listOf str` Service persistant files
-  * **persist.dbDirs** `listOf str` Service persistant dirs with database(s)
-  * **persist.dbFiles** `listOf str` Service database file(s)
-  * **persist.varDirs** `listOf str` Variable secondary files (log, cache, etc.)
-  * **persist.mediaDirs** `listOf str` Service media dirs (pictures, videos, big files)
   * **proxy.enable** `bool` Whether to create virtualHost configuration (false for services that manage their own)
   * **proxy.isProtected** `bool` Oauth2 protected service
   * **proxy.allowedGroups** `listOf str` Kanidm groups allowed on this protected service (empty = any authenticated user)
@@ -120,12 +113,6 @@ darkone.system.services = {
   service.defaultParams.href = "";
   service.defaultParams.ip = "";
   service.displayOnHomepage = true;
-  service.persist.dirs = [ ];
-  service.persist.files = [ ];
-  service.persist.dbDirs = [ ];
-  service.persist.dbFiles = [ ];
-  service.persist.varDirs = [ ];
-  service.persist.mediaDirs = [ ];
   service.proxy.enable = true;
   service.proxy.isProtected = false;
   service.proxy.allowedGroups = [ ];

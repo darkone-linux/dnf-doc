@@ -24,7 +24,7 @@ Packages are gated by audience flags (`enableEssentials`, `enableOffice`,
   `nextcloud-webdav-login` for GNOME Online Accounts.
 - `pandoc.nix`: `md2pdf` and the pandoc defaults (`enablePandoc`).
 
-{/* t:p 0efd557ca0faf19370247a9f396f51127a9f59ec858a3e6627404fc82c64f383 */}
+{/* t:p f4a9cf66b080e5bd021cfe0ef3e35a4748478d6b60886b0b95cf6cb5ddf65bfd */}
 ## Options
 
 * **enable** `bool` Default useful packages
@@ -32,7 +32,7 @@ Packages are gated by audience flags (`enableEssentials`, `enableOffice`,
 * **enableUnsafeFeatures** `bool` Features for advanced non-child users
 * **enableUBlock** `bool` Enable ublock plugin
 * **enableTools** `bool` Little (gnome) tools (iotas, dialect, etc.)
-* **enableProductivity** `bool` Productivity apps (obsidian, time mgm, projects, etc.)
+* **enableProductivity** `bool` Productivity apps (obsidian, logseq, time mgm, projects, etc.)
 * **enableCommunication** `bool` Communication tools
 * **enableOffice** `bool` Office packages (libreoffice, hunspell, fonts...)
 * **enableFirefox** `bool` Enable firefox
@@ -62,6 +62,20 @@ Packages are gated by audience flags (`enableEssentials`, `enableOffice`,
 * **enablePandocContext** `bool` ConTeXt as an alternative PDF engine, `md2pdf -e context` (~900 MiB, needs enablePandoc)
 * **pandocAuthor** `nullOr str` Creator written into PDFs by `md2pdf`. `null` takes the account's full name.
 * **enableEssentials** `bool` Essential tools
+* **logseq** `listOf ( enum [ "db" "og" ] )` Logseq editions installed with `enableProductivity`; `[ ]` installs
+  none. Both coexist: separate binaries, settings and graphs.
+
+  - `db`: Logseq 2 (`logseq-app`, menu entry *Logseq*). Graphs in a
+    SQLite database under `~/logseq/graphs`, fast on large graphs. Also
+    ships the `logseq` command line.
+  - `og`: Logseq OG (`logseq-og`), Markdown graphs, maintenance only
+    upstream. Settings in `~/.logseq-og`: a graph opened with Logseq
+    0.10 must be opened again.
+
+  :::caution[Beta]
+  Logseq 2 is published upstream as *beta testing*: back up the graphs.
+  A DB graph does not fit git; keep a versioned graph in Markdown (OG).
+  :::
 * **hunspellLang** `str` [Hunspell dictionary](https://mynixos.com/nixpkgs/packages/hunspellDicts)
 * **cartableFantastique** `nullOr ( enum [ "primaire" "college" "adaptateur" ] )` Edition of the [Cartable Fantastique](https://www.cartablefantastique.fr/outils-pour-compenser/le-plug-in-libre-office/)
   toolbar installed in LibreOffice, for pupils with dyspraxia or other DYS
@@ -132,6 +146,7 @@ darkone.home.office = {
   enablePandocContext = false;
   pandocAuthor = "Jane Doe";
   enableEssentials = true;
+  logseq = [ ];
   hunspellLang = "en-us";
   cartableFantastique = "primaire";
   enableElementAutoStart = true;
