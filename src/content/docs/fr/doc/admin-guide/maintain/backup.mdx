@@ -46,9 +46,10 @@ Une cible sauvegarde une ou plusieurs **catégories** dans des sous-dépôts :
 | `nfs` | Partages `/srv/nfs/...` |
 | `medias` | Médias `/srv/medias/...` |
 
-Une base copiée en marche peut ne pas se restaurer → un hôte PostgreSQL exporte
-toutes ses bases juste avant chaque sauvegarde `system` (`/var/backup/postgresql/all.sql.gz`),
-Vaultwarden la sienne chaque nuit (`/var/backup/vaultwarden/`). `system` les emporte.
+Une base copiée en marche peut ne pas se restaurer → chaque nuit, un hôte
+PostgreSQL exporte toutes ses bases juste avant sa première sauvegarde `system`
+(`/var/backup/postgresql/all.sql.gz`), Vaultwarden la sienne
+(`/var/backup/vaultwarden/`). La catégorie `system` emporte les deux exports.
 
 :::note[Les dossiers de synchro cloud ne sont jamais sauvegardés]
 Un dossier `~/Nextcloud` (variantes numérotées comprises) réplique un original
