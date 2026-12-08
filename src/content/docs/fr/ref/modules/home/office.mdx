@@ -18,26 +18,26 @@ Les paquets sont conditionnés par des options d'audience (`enableEssentials`, `
 - `nextcloud.nix` : client de bureau lié à l'instance du réseau, et `nextcloud-webdav-login` pour les Comptes en ligne GNOME.
 - `pandoc.nix` : `md2pdf` et les valeurs par défaut de pandoc (`enablePandoc`).
 
-{/* t:p 0efd557ca0faf19370247a9f396f51127a9f59ec858a3e6627404fc82c64f383 */}
+{/* t:p f4a9cf66b080e5bd021cfe0ef3e35a4748478d6b60886b0b95cf6cb5ddf65bfd */}
 ## Options
 
 * **enable** `bool` Paquets utiles par défaut
 * **enableMore** `bool` Paquets alternatifs supplémentaires
-* **enableUnsafeFeatures** `bool` Fonctionnalités pour utilisateurs avancés (non enfants)
-* **enableUBlock** `bool` Active l'extension uBlock
+* **enableUnsafeFeatures** `bool` Fonctionnalités pour utilisateurs avancés (hors comptes enfants)
+* **enableUBlock** `bool` Activer l’extension uBlock
 * **enableTools** `bool` Petits outils (GNOME) (iotas, dialect, etc.)
-* **enableProductivity** `bool` Applications de productivité (obsidian, gestion du temps, projets, etc.)
+* **enableProductivity** `bool` Applications de productivité (obsidian, logseq, gestion du temps, projets, etc.)
 * **enableCommunication** `bool` Outils de communication
 * **enableOffice** `bool` Paquets bureautiques (libreoffice, hunspell, polices...)
-* **enableFirefox** `bool` Active Firefox
-* **enableLibreWolf** `bool` Active LibreWolf (alternative à Firefox)
-* **enableChromium** `bool` Active Chromium
-* **enableBrave** `bool` Active le navigateur Brave
-* **enableEmail** `bool` Paquets de gestion de messagerie (thunderbird)
+* **enableFirefox** `bool` Activer Firefox
+* **enableLibreWolf** `bool` Activer LibreWolf (alternative à Firefox)
+* **enableChromium** `bool` Activer chromium
+* **enableBrave** `bool` Activer Brave Browser
+* **enableEmail** `bool` Paquets de gestion des e-mails (thunderbird)
 * **enableSecurity** `bool` Outils de sécurité (keepass)
-* **enableCalendarContacts** `bool` Agenda, contacts, tâches et applications associées
-* **enablePandoc** `bool` Chaîne Markdown vers PDF&nbsp;: pandoc, typst, polices Gentium et DejaVu,
-  et la commande `md2pdf` (corps en Gentium, A4, langue de la zone).
+* **enableCalendarContacts** `bool` Calendrier, contacts, tâches et applications associées
+* **enablePandoc** `bool` Chaîne d’outils Markdown vers PDF : pandoc, typst, polices Gentium et DejaVu,
+  et la commande `md2pdf` (corps Gentium, A4, langue de la zone).
 
   ```sh
   md2pdf notes.md              # A4, 10pt -> notes.pdf
@@ -47,48 +47,77 @@ Les paquets sont conditionnés par des options d'audience (`enableEssentials`, `
   ```
 
   Le moteur est typst. Il rend le TeX brut courant dans les notes (`\pagebreak`,
-  `\placecontent`, `\centerline`...) et signale tout le reste. Les colonnes de tableau
-  s'adaptent à leur contenu, sauf si les tirets du séparateur ont des longueurs différentes
-  (`|--|--------|`)&nbsp;: les largeurs suivent alors ces tirets. Un simple
-  `pandoc notes.md -o notes.pdf` utilise le même moteur, la même langue et les mêmes polices.
-  Sous GNOME, les trois mises en page sont aussi proposées par clic droit dans Nautilus
-  (menu *Scripts*).
-* **enablePandocContext** `bool` ConTeXt comme moteur PDF alternatif, `md2pdf -e context` (~900 MiB, nécessite enablePandoc)
-* **pandocAuthor** `nullOr str` Auteur inscrit dans les PDF par `md2pdf`. `null` prend le nom complet du compte.
+  `\placecontent`, `\centerline`...) et signale tout autre. Les colonnes de
+  tableau s’ajustent à leur contenu, sauf si les tirets de séparation diffèrent en
+  longueur (`|--|--------|`) : les largeurs suivent alors ces tirets. Une commande
+  `pandoc notes.md -o notes.pdf` seule utilise le même moteur, la même langue et
+  les mêmes polices. Sous GNOME, les trois dispositions sont aussi proposées par
+  clic droit dans Nautilus (menu Scripts).
+* **enablePandocContext** `bool` ConTeXt comme moteur PDF alternatif, `md2pdf -e context` (~900 Mio, nécessite enablePandoc)
+* **pandocAuthor** `nullOr str` Créateur inscrit dans les PDF par `md2pdf`. `null` utilise le nom complet du compte.
 * **enableEssentials** `bool` Outils essentiels
+* **logseq** `listOf ( enum [ "db" "og" ] )` Éditions de Logseq installées avec `enableProductivity` ; `[ ]` n’en installe
+  aucune. Les deux coexistent : binaires, paramètres et graphes séparés.
+
+  - `db` : Logseq 2 (`logseq-app`, entrée de menu *Logseq*). Graphes dans une
+    base SQLite sous `~/logseq/graphs`, rapides sur les grands graphes. Fournit aussi
+    la ligne de commande `logseq`.
+  - `og` : Logseq OG (`logseq-og`), graphes Markdown, maintenance uniquement
+    en amont. Paramètres dans `~/.logseq-og` : un graphe ouvert avec Logseq
+    0.10 doit être rouvert.
+
+  :::caution[Beta]
+  Logseq 2 est publié en amont en version bêta : sauvegardez les graphes.
+  Un graphe de base de données ne convient pas à git ; conservez un graphe versionné en Markdown (OG).
+  :::
 * **hunspellLang** `str` [Dictionnaire Hunspell](https://mynixos.com/nixpkgs/packages/hunspellDicts)
-* **cartableFantastique** `nullOr ( enum [ "primaire" "college" "adaptateur" ] )` Édition de la barre d'outils [Cartable Fantastique](https://www.cartablefantastique.fr/outils-pour-compenser/le-plug-in-libre-office/)
-  installée dans LibreOffice, pour les élèves dyspraxiques ou présentant d'autres troubles DYS. `null` n'installe rien.
+* **cartableFantastique** `nullOr ( enum [ "primaire" "college" "adaptateur" ] )` Édition de la barre d’outils [Cartable Fantastique](https://www.cartablefantastique.fr/outils-pour-compenser/le-plug-in-libre-office/)
+  installée dans LibreOffice, pour les élèves atteints de dyspraxie ou d’autres
+  troubles DYS. `null` n’installe rien.
 
   - `primaire` : barres Lire, Écrire, Mathématiques et Tableau.
-  - `college` : ajoute langues, chimie, électricité, éditeur d'équations.
-  - `adaptateur` : ajoute des outils pour l'adulte qui adapte les supports scolaires.
+  - `college` : ajoute les langues, la chimie, l’électricité, l’éditeur d’équations.
+  - `adaptateur` : ajoute des outils pour l’adulte qui adapte le matériel scolaire.
 
-  Installé par compte, dans son profil LibreOffice, à l'activation de Home Manager. Nécessite `enableOffice`. La synthèse vocale passe par `spd-say` (speech-dispatcher, activé par défaut sur les bureaux NixOS).
+  Installée par compte, dans son profil LibreOffice, à l’activation de Home Manager.
+  Nécessite `enableOffice`. La synthèse vocale passe par
+  `spd-say` (speech-dispatcher, activé par défaut sur les postes de bureau NixOS).
 
   :::caution[Pas de suppression automatique]
-  Repassé à `null`, l'extension reste&nbsp;: à supprimer dans *Outils → Gestionnaire des extensions*.
+  De retour à `null`, l’extension reste : retirez-la depuis *Outils → Gestionnaire
+  d’extensions*.
   :::
-* **enableElementAutoStart** `bool` Démarre Element Desktop (masqué) à la connexion lorsque le réseau utilise Matrix
-* **enableFractalAutoStart** `bool` Démarre Fractal à la connexion, avec `enableCommunication` (sur demande&nbsp;: pas de mode arrière-plan, sa fenêtre s'ouvre)
-* **nextcloud.enable** `bool` Installe le client de bureau Nextcloud, préconfiguré sur l'instance du réseau
-* **nextcloud.server** `nullOr str` Instance Nextcloud à laquelle le client se lie. `null` prend celle déclarée sur le réseau (celle de cette zone en premier). La renseigner pour viser une instance locale ou externe.
-* **nextcloud.enableAutoStart** `bool` Démarre le client Nextcloud en arrière-plan à la connexion
-* **nextcloud.enableWebdav** `bool` Installe `nextcloud-webdav-login`, un assistant ponctuel qui s'authentifie via le navigateur (SSO Kanidm) et enregistre le résultat comme Compte en ligne GNOME&nbsp;: fichiers en WebDAV dans le gestionnaire de fichiers, ainsi qu'agenda et contacts dans Evolution. Nécessaire, car Nextcloud refuse de créer un mot de passe d'application depuis son interface web pour un utilisateur OIDC.
+* **enableElementAutoStart** `bool` Démarrage automatique d’Element Desktop (masqué) à la connexion lorsque le réseau fournit Matrix
+* **enableFractalAutoStart** `bool` Démarrage automatique de Fractal à la connexion, avec `enableCommunication` (activation explicite : pas de mode arrière-plan, sa fenêtre s’ouvre)
+* **nextcloud.enable** `bool` Installer le client de bureau Nextcloud, préconfiguré pour l’instance du réseau
+* **nextcloud.server** `nullOr str` Instance Nextcloud à laquelle le client se lie. `null` choisit celle déclarée
+  sur le réseau (cette zone en premier). Définissez-la pour cibler plutôt une instance
+  locale ou externe.
+* **nextcloud.enableAutoStart** `bool` Démarrer le client Nextcloud en arrière-plan à la connexion
+* **nextcloud.enableWebdav** `bool` Fournit `nextcloud-webdav-login`, un assistant ponctuel qui s’authentifie
+  via le navigateur (SSO Kanidm) et enregistre le résultat comme compte
+  GNOME Online : fichiers via WebDAV dans le gestionnaire de fichiers, plus calendrier
+  et contacts dans Evolution. Nécessaire car Nextcloud refuse de créer
+  un mot de passe d’application depuis son interface web pour un utilisateur OIDC.
 
-  L'assistant affiche aussi le mot de passe d'application&nbsp;: tout autre client WebDAV peut ainsi cibler le même compte.
+  L’assistant affiche aussi le mot de passe d’application, afin de pouvoir pointer
+  tout autre client WebDAV vers le même compte.
 
-  :::note[Seulement GNOME]
-  Le compte est écrit là où les Comptes en ligne GNOME le lisent, ce que `darkone.graphic.gnome` active de lui-même dès que le réseau fournit un cloud. Sur un autre bureau, le mot de passe affiché reste utilisable.
+  :::note[GNOME uniquement]
+  Le compte est écrit là où GNOME Online Accounts le lit, ce que
+  `darkone.graphic.gnome` active de lui-même dès que le réseau comporte un cloud.
+  Sur un autre bureau, le mot de passe affiché reste utilisable.
   :::
 
   Ignoré lorsque `darkone.home.office.nextcloud.enable` est désactivé.
-* **nextcloud.syncDir** `nullOr str` Dossier local prérempli dans l'assistant de configuration, relatif à `$HOME`.
+* **nextcloud.syncDir** `nullOr str` Dossier local prérempli dans l’assistant de configuration, relatif à `$HOME`.
 
-  :::caution[Pas de synchronisation par défaut]
-  Laissé à `null` volontairement. L'assistant s'arrête alors sur sa page de dossiers, et l'utilisateur décide de ce qu'il synchronise, le cas échéant. La renseigner saute cette page.
+  :::caution[Aucune synchronisation par défaut]
+  Laissé à `null` volontairement. L’assistant s’arrête alors à sa page de dossier et
+  l’utilisateur décide quoi synchroniser, le cas échéant. Le définir saute
+  cette page.
   :::
-* **shared** `raw` Valeurs bureautiques partagées avec les sous-modules `office/`.
+* **shared** `raw` Valeurs Office partagées avec les sous-modules `office/`.
 
 ```nix
 darkone.home.office = {
@@ -111,6 +140,7 @@ darkone.home.office = {
   enablePandocContext = false;
   pandocAuthor = "Jane Doe";
   enableEssentials = true;
+  logseq = [ ];
   hunspellLang = "en-us";
   cartableFantastique = "primaire";
   enableElementAutoStart = true;

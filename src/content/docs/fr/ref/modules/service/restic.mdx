@@ -7,22 +7,22 @@ sidebar:
 {/* t:translated-from en */}
 {/* t:h 9514202cf0f53be27ef04d24bf756cfe350a132490454229fe98808644853688 */}
 
-{/* t:p a4db4035256e603c367617a023e4caf68fbd1b8ac234c21bcf0e99564e662804 */}
+{/* t:p 533715110b54a156dacd84be520a439ae3e3d01e5d3afb3c483632c44e19c336 */}
 Module de sauvegarde Restic : serveur REST + cibles de sauvegarde par hôte.
 
-:::tip[Deux rôles, un module]
-- Serveur : un hôte qui déclare `restic` dans les services de son config.yaml fait tourner le serveur REST (`enableServer`) et stocke le dépôt de chaque hôte.
+:::tip[Deux rôles, un seul module]
+- Serveur : un hôte avec `restic` dans les services de son config.yaml exécute le serveur REST (`enableServer`) et stocke le dépôt de chaque hôte.
 - Client : tout hôte avec `enable = true` déclare des `targets` de sauvegarde (chemin local ou `rest:http://restic.<zone>:<port>`).
 :::
 
 :::note[Deux mots de passe, à ne pas confondre]
-- Phrase de passe du dépôt : `restic-password-<zone>`, chiffre le contenu du dépôt.
+- Phrase secrète du dépôt : `restic-password-<zone>`, chiffre le contenu du dépôt.
 - Identifiant REST : `restic/<hostname>/rest-password` par hôte, authentifie l'hôte auprès du serveur REST.
 
-Les deux sont créés par `just configure-admin-host` (idempotent), qui lit les hôtes et zones déclarés de la flotte.
+Les deux sont créés par `just configure-admin-host` (idempotent), qui lit les hôtes et les zones déclarés du parc.
 :::
 
-Exemple (configuration de la machine) :
+Exemple (configuration machine) :
 
 ```nix
 darkone.service.restic = {
@@ -34,7 +34,7 @@ darkone.service.restic = {
 };
 ```
 
-Disposition des dépôts par cible : un dépôt par catégorie, nommé d'après elle.
+Organisation des dépôts par cible : un dépôt par catégorie, nommé d'après elle.
 
 ```
 <root>/<hostname>/system  <- "system" category (/ minus excludes)
@@ -43,24 +43,41 @@ Disposition des dépôts par cible : un dépôt par catégorie, nommé d'après 
 ```
 
 :::caution[Le chemin du dépôt fait exactement deux niveaux]
-rest-server sert les dépôts à deux composants maximum sous son `--path` :
-`<hostname>/medias` répond, `<hostname>/srv/medias` renvoie 404 et restic affiche un trompeur `repository does not exist`.
-Le sous-chemin est donc le seul nom de catégorie, jamais le répertoire source.
-Une disposition identique pour les cibles locales et REST permet de passer un dépôt de l'une à l'autre sans le renommer.
+rest-server ne sert les dépôts qu'à deux composants maximum sous son `--path` :
+`<hostname>/medias` répond, `<hostname>/srv/medias` renvoie 404 et restic
+signale un trompeur `repository does not exist`. Le sous-chemin est donc
+le simple nom de la catégorie, jamais le répertoire source. Une organisation identique pour
+les cibles locales et REST permet de déplacer un dépôt de l'une à l'autre sans renommage.
 :::
 
-:::note[Un serveur REST injoignable saute l'exécution]
-Chaque cible `rest:` porte une sonde d'accessibilité `ExecCondition`.
-Une sauvegarde dont le serveur est hors ligne est *ignorée*, jamais en échec : pas de SystemdUnitFailed la nuit, pas de quart d'heure de relances restic, et pas de `initialize` créant un dépôt vide sur un point d'accès mort.
-La sauvegarde manquante reste visible via ResticBackupStale / ResticBackupCritical, qui surveillent la dernière exécution réussie.
+:::note[Un serveur REST inaccessible saute l'exécution]
+Chaque cible `rest:` embarque une sonde d'accessibilité `ExecCondition`. Une sauvegarde
+dont le serveur est hors ligne est *sautée*, jamais en échec : pas de
+SystemdUnitFailed nocturne, pas de quart d'heure de tentatives restic, et pas d'`initialize`
+créant un dépôt vide contre un point de terminaison mort. La sauvegarde manquante
+remonte tout de même, via ResticBackupStale / ResticBackupCritical, qui surveillent la
+dernière exécution réussie.
+:::
+
+:::note[Les bases de données sont sauvegardées sous forme de dumps]
+Une base de données copiée pendant son exécution peut ne pas se restaurer. Chaque hôte exécutant
+PostgreSQL exporte toutes ses bases dans `/var/backup/postgresql` : juste
+avant chaque tâche `system`, ou chaque nuit en l'absence de tâche. Vaultwarden copie sa
+base SQLite dans `/var/backup/vaultwarden`. Restaurez à partir de ces dumps, pas
+depuis `/var/lib`.
 :::
 
 :::note[Les dossiers de synchronisation cloud ne sont jamais sauvegardés]
-Un dossier de synchronisation Nextcloud/ownCloud réplique un original côté serveur, sauvegardé à part, et restic ne déduplique jamais entre dépôts. Détecté par chemin (`/home/*/Nextcloud`, variantes numérotées incluses) et par marqueur de journal.
+Un dossier de synchronisation Nextcloud/ownCloud réplique un original côté serveur déjà
+sauvegardé par ailleurs, et restic ne déduplique jamais entre dépôts. Détecté par
+chemin (`/home/*/Nextcloud`, variantes numérotées incluses) et par marqueur de journal.
 :::
 
-:::danger[Migrer les dépôts créés avant cette disposition]
-Les dépôts écrits quand le sous-chemin reproduisait le répertoire source se trouvent sous `<hostname>/srv/{nfs,medias}`. Renommez-les sur le serveur avant la prochaine exécution : `initialize = true` créerait sinon un dépôt vide au nouveau chemin et relancerait silencieusement un ré-amorçage complet.
+:::danger[Migrer les dépôts créés avant cette organisation]
+Les dépôts écrits lorsque le sous-chemin reflétait le répertoire source se trouvent sous
+`<hostname>/srv/{nfs,medias}`. Renommez-les sur le serveur avant la prochaine exécution :
+`initialize = true` créerait sinon un dépôt vide au nouveau chemin et
+lancerait silencieusement un réensemencement complet.
 
 ```sh
 mv <data-dir>/<hostname>/srv/medias <data-dir>/<hostname>/medias
@@ -69,7 +86,7 @@ rmdir <data-dir>/<hostname>/srv
 :::
 
 Sous-modules (`restic/`) :
-- `server.nix` : le serveur REST, un compte par hôte de la flotte ;
+- `server.nix` : le serveur REST, un compte par hôte du parc ;
 - `metrics.nix` : métriques de fraîcheur des sauvegardes pour les alertes restic.
 
 {/* t:p 35248b52bd8beb264d1856e7251e0488eb3bad22054b4d71683ac581bfe5ff46 */}

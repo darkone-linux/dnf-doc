@@ -7,17 +7,17 @@ sidebar:
 {/* t:translated-from en */}
 {/* t:h 69956529eb92dafb2d081a08b1c1be4cd19705d384b6cee2e146e3f3cc6ee44a */}
 
-{/* t:p 1aa4c3d435f60a395f8e7618c7502735a27eb3cb6b6bd6ab82a8e28788d79ecc */}
-Registre de services DNF : chaque module de service s'y enregistre, et le registre est résolu à partir de la topologie réseau.
+{/* t:p 4beb47491f5c7a8e17d30bc23bd2aed185f4991fe7bdc4a3b571ba1968c35a6f */}
+Registre des services DNF&nbsp;: chaque module de service s'y enregistre, et le registre est résolu en fonction de la topologie réseau.
 
 :::caution[Module interne spécial]
-Le registre résolu (`darkone.system.services.resolved`) alimente les sections de la page d'accueil et les sous-modules ci-dessous. Les entrées `persist.*` sont les dossiers et fichiers à sauvegarder.
+Le registre résolu (`darkone.system.services.resolved`) alimente les sections de la page d'accueil et les sous-modules ci-dessous.
 :::
 
-Sous-modules (`services/`) :
-- `activation.nix` : services activés par profil d'hôte (`config/modules.nix`) ;
-- `caddy.nix` : hôtes virtuels du reverse proxy, TLS, pare-feu HTTP(S) ;
-- `oauth2-proxy.nix` : SSO Kanidm des services protégés.
+Sous-modules (`services/`)&nbsp;:
+- `activation.nix`&nbsp;: services activés par profil d'hôte (`config/modules.nix`) ;
+- `caddy.nix`&nbsp;: vhosts du reverse proxy, TLS, pare-feu HTTP(S) ;
+- `oauth2-proxy.nix`&nbsp;: SSO Kanidm des services protégés.
 
 {/* t:p be27faabc3d42dc5aaa359be3208a44cb4f6c791605ee937adfa5c41bc1ae865 */}
 ## Activation (`activation.nix`)
@@ -52,7 +52,7 @@ Stockées dans un Redis local (`redis-oauth2-proxy`, socket unix)&nbsp;: le cook
 `proxy.tailnetIdentity`, pour les clients incapables de suivre le flux de connexion (applications natives)&nbsp;: un appareil tailnet personnel est identifié par tailscaled (`tailscale.nginx-auth`) et passe pour son propriétaire, si celui-ci est membre de l'espace. Machines taguées, adresses inconnues, clients hors tailnet&nbsp;: le SSO, inchangé.
 :::
 
-{/* t:p 1d438f58e36cd0f2cc1f9008b29dc65960b98d7a39860b98177d7952d736f89c */}
+{/* t:p 2b7b7406e8d06cb26ba18ae4da184d9508bb35441097877cec6ad1e309fa84c4 */}
 ## Options
 
 * **enable** `bool` Active le gestionnaire de services DNF pour enregistrer et exposer les services
@@ -63,31 +63,25 @@ Stockées dans un Redis local (`redis-oauth2-proxy`, socket unix)&nbsp;: le cook
     * **title** `str` Nom affiché sur la page d'accueil
     * **description** `str` Description du service pour la page d'accueil
     * **icon** `str` [Nom de l'icône pour la page d'accueil](https://selfh.st/icons/)
-    * **global** `bool` Service global, accessible depuis Internet
-    * **noRobots** `bool` Empêche les robots de scanner le service si global vaut vrai
-    * **fqdn** `str` FQDN calculé du service, avant le reverse proxy
-    * **href** `str` URL calculée du service, avant le reverse proxy
-    * **ip** `str` IP calculée pour joindre le service
+    * **global** `bool` Le service global est accessible sur Internet
+    * **noRobots** `bool` Empêche les robots d'indexer si global vaut true
+    * **fqdn** `str` FQDN calculé du service avant le reverse proxy
+    * **href** `str` URL calculée du service avant le reverse proxy
+    * **ip** `str` IP calculée pour contacter le service
   * **displayOnHomepage** `bool` Affiche un lien sur la page d'accueil
-  * **persist.dirs** `listOf str` Dossiers persistants du service
-  * **persist.files** `listOf str` Fichiers persistants du service
-  * **persist.dbDirs** `listOf str` Dossiers persistants du service avec base(s) de données
-  * **persist.dbFiles** `listOf str` Fichier(s) de base de données du service
-  * **persist.varDirs** `listOf str` Fichiers secondaires variables (journaux, cache, etc.)
-  * **persist.mediaDirs** `listOf str` Dossiers médias du service (images, vidéos, gros fichiers)
-  * **proxy.enable** `bool` Crée ou non la configuration de l'hôte virtuel (faux pour les services qui gèrent la leur)
+  * **proxy.enable** `bool` Crée la configuration virtualHost (false pour les services qui gèrent la leur)
   * **proxy.isProtected** `bool` Service protégé par OAuth2
-  * **proxy.allowedGroups** `listOf str` Groupes Kanidm autorisés sur ce service protégé (vide = tout utilisateur authentifié)
-  * **proxy.spaceMembersOnly** `bool` Restreint aux membres de l'espace IA de l'hôte (groupe Kanidm `space-<host>`) ; implique isProtected
-  * **proxy.tailnetIdentity** `bool` Identifie l'appareil tailnet personnel d'un membre sans SSO, pour les clients qui ne peuvent pas suivre le flux de connexion ; requiert spaceMembersOnly
-  * **proxy.isInternal** `bool` Lie le service à l'interface interne uniquement (non accessible depuis Internet)
-  * **proxy.hasReverseProxy** `bool` Il s'agit d'un reverse proxy (ou d'une autre configuration d'hôte virtuel via extraConfig)
+  * **proxy.allowedGroups** `listOf str` Groupes Kanidm autorisés sur ce service protégés (vide = tout utilisateur authentifié)
+  * **proxy.spaceMembersOnly** `bool` Restreint aux membres de l'espace IA de l'hôte de l'instance (groupe Kanidm `space-<host>`) ; implique isProtected
+  * **proxy.tailnetIdentity** `bool` Identifie l'appareil personnel tailnet d'un membre sans le SSO, pour les clients incapables de suivre le flux de connexion ; nécessite spaceMembersOnly
+  * **proxy.isInternal** `bool` Lie le service sur l'interface interne uniquement (non accessible depuis Internet)
+  * **proxy.hasReverseProxy** `bool` Il s'agit d'un reverse proxy (ou d'une autre configuration virtualhost via extraConfig)
   * **proxy.defaultService** `bool` Est le service par défaut
   * **proxy.servicePort** `nullOr port` Port interne du service
-  * **proxy.preExtraConfig** `lines` Configuration Caddy supplémentaire de l'hôte virtuel (préfixe)
-  * **proxy.extraConfig** `lines` Configuration Caddy supplémentaire de l'hôte virtuel
-  * **proxy.extraGlobalConfig** `lines` Configuration Caddy supplémentaire
-  * **proxy.scheme** `str` Schéma du service interne (http / https)
+  * **proxy.preExtraConfig** `lines` Configuration Caddy virtualHost supplémentaire (préfixe)
+  * **proxy.extraConfig** `lines` Configuration Caddy virtualHost supplémentaire
+  * **proxy.extraGlobalConfig** `lines` Configuration Caddy globale supplémentaire
+  * **proxy.scheme** `str` Schéma interne du service (http / https)
 * **resolved** `raw` Registre des services résolu.
 
 ```nix
@@ -104,12 +98,6 @@ darkone.system.services = {
   service.defaultParams.href = "";
   service.defaultParams.ip = "";
   service.displayOnHomepage = true;
-  service.persist.dirs = [ ];
-  service.persist.files = [ ];
-  service.persist.dbDirs = [ ];
-  service.persist.dbFiles = [ ];
-  service.persist.varDirs = [ ];
-  service.persist.mediaDirs = [ ];
   service.proxy.enable = true;
   service.proxy.isProtected = false;
   service.proxy.allowedGroups = [ ];
@@ -127,4 +115,4 @@ darkone.system.services = {
 };
 ```
 
-Source : [`modules/system/services.nix`](https://github.com/darkone-linux/darkone-nixos-framework/blob/main/modules/system/services.nix)
+Source&nbsp;: [`modules/system/services.nix`](https://github.com/darkone-linux/darkone-nixos-framework/blob/main/modules/system/services.nix)

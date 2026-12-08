@@ -7,7 +7,7 @@ sidebar:
 {/* t:main */}
 {/* t:h 9514202cf0f53be27ef04d24bf756cfe350a132490454229fe98808644853688 */}
 
-{/* t:p 533715110b54a156dacd84be520a439ae3e3d01e5d3afb3c483632c44e19c336 */}
+{/* t:p cab8fd9ff6d586f391a3c128cc41944d389fca20640080278209293fe6a3a8ef */}
 Restic backup module: REST server + per-host backup targets.
 
 :::tip[Two roles, one module]
@@ -65,10 +65,10 @@ last successful run.
 
 :::note[Databases are backed up as dumps]
 A database copied while it runs may not restore. Every host running
-PostgreSQL dumps all of its databases to `/var/backup/postgresql`: right
-before each `system` job, or nightly without one. Vaultwarden copies its
-SQLite base to `/var/backup/vaultwarden`. Restore from these dumps, not
-from `/var/lib`.
+PostgreSQL dumps all of its databases to `/var/backup/postgresql`, once a
+night: right before its earliest `system` job (later ones reuse it), at
+01:15 without one. Vaultwarden copies its SQLite base to
+`/var/backup/vaultwarden`. Restore from these dumps, not from `/var/lib`.
 :::
 
 :::note[Cloud sync folders are never backed up]

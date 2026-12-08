@@ -1,0 +1,52 @@
+---
+title: "Version 0.6.4"
+description: "Options DNS et impression, avec correctifs de services"
+sidebar:
+  label: "0.6.4"
+lang: fr
+prev:
+  link: /fr/changelog/v0-6-3/
+  label: "Version 0.6.3"
+---
+
+{/* t:translated-from en */}
+{/* t:h 2975ba9a68eafd4ab1d7dcb4272f9dd4c7ceef9793094d91807e75166ca2fe67 */}
+
+{/* t:p 2896b249bdd28d7b287eee94e11782a76a162e445911f420d6304e2e8cac91d9 */}
+Publiée le **2026-12-02** : options DNS et impression, avec correctifs de services.
+
+[Changements sur GitHub](https://github.com/darkone-linux/darkone-nixos-framework/compare/v0.6.3...v0.6.4) · [Toutes les versions](/fr/changelog/)
+
+{/* t:p 43aa61b6ab0f268eea94a71093c97b448e6656544fa2be6ecaa5362cd80f08c4 */}
+## Ajouté
+
+- **dns** : sélectionner des résolveurs publics sur tout le parc avec darkone.system.dns
+- **printing** : ajouter l'option networkPrinters pour des files d'attente sur tout le parc
+- **gnome** : indexer tout le home dans LocalSearch, dépôts git inclus
+- **gnome** : Nautilus cherche les noms de fichiers par défaut, le contenu à la demande
+- **zsh** : ajouter un alias locate vers la recherche localsearch quand plocate est absent
+
+{/* t:p 84cf1a6e1d3b8f05cf644ddf1ebc17ff4296a2d0ce3cbdfcfc60823836928b61 */}
+## Corrigé
+
+- **headscale** : créer le répertoire de vue unbound avant le démarrage d'unbound
+- **virtualbox** : rétroporter le module hôte corrigé par nixpkgs#594659
+- **nix-cache** : autoriser le bind non local pour que nginx survive aux redémarrages réseau
+- **home-manager** : désactiver le contrôle de version de nixpkgs-unstable + HM master
+- **qemu** : refuser un port de pont Wi-Fi, documenter les profils NM obsolètes
+
+{/* t:p 17ebf8db0eb45fd914b3e29ce5b462a07f33e5609588c4c8daf4289288efcfdb */}
+## Supprimé
+
+- **dns** : retirer Quad9, qui refuse les requêtes françaises depuis le 2026-11-24
+- **virtualbox** : retirer l'overlay de signature des modules, nixpkgs les signe
+
+{/* t:p 799808caa736c071ab951f65d9cb0be1edbc3f7e9bd564cddf98e93f842ca58d */}
+## Documentation
+
+- **fleet-update** : hôte itinérant construit sur l'harmonia de la zone où il se trouve
+
+{/* t:p 22a7cff85e9304acd81c1f5b4988421650c551faf233e17f849b98b0c2e7c390 */}
+## Dépendances
+
+- fleet-update v0.9.0

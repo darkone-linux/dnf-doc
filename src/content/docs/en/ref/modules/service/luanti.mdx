@@ -1,0 +1,41 @@
+---
+title: "✨ darkone.service.luanti"
+sidebar:
+  label: "luanti"
+---
+
+{/* t:main */}
+{/* t:h 08912b6c5a38dc933b96c7b140dc6e494f405dce1de1cac9f382a1873e6a12db */}
+
+{/* t:p e6241e111618e3ae020c961e0082c2cfab603b6ddd2264996bff010cf295d88e */}
+Luanti game server, Mineclonia in peaceful mode, for the zone and the tailnet.
+
+:::note[Activation]
+Declare `services: luanti:` on one host of the zone (`config.yaml`). Players
+join `luanti.<zone domain>` from Luanti's *Join Game* tab, on the UDP port
+`dnfConfig.network.ports.luanti` (30200). Clients need no game installed:
+the server streams it on connection.
+:::
+
+:::tip[Peaceful by default]
+`mcl_difficulty = peaceful`: no hostile mobs, no hunger, fast regeneration.
+Override with `services.minetest-server.config.mcl_difficulty`. A
+`/difficulty` chat command stores a per-world value that wins over it.
+:::
+
+:::caution[Not port 30000]
+Luanti's default port sits inside the LiveKit media range (30000-30100).
+:::
+
+World: `/var/lib/minetest/world`, covered by the `restic` system snapshot.
+
+{/* t:p 74c180dfbcf92ef5951ce34e1053b758979a20aae13360d4fc47fb745d096540 */}
+## Options
+
+* **enable** `bool` Luanti game server (Mineclonia, peaceful)
+
+```nix
+darkone.service.luanti.enable = false;
+```
+
+Source: [`modules/service/luanti.nix`](https://github.com/darkone-linux/darkone-nixos-framework/blob/main/modules/service/luanti.nix)

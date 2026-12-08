@@ -294,29 +294,6 @@ module automatically aligns the REST account (`<hôte>`) with the repository pre
  (`<racine>/<hôte>/...`), so isolation is permanent → no configuration needed.
 An attempt to access another host's repository returns a **403** error.
 
-{/* t:p ba2397b7f6907944896a101dff69764fedac3e03f238e6d3a6479a0a72aacf1d */}
-## Restore
-
-On the host in question, the secrets are already in place. List and restore:
-
-```bash
-# Adapter la zone du dépôt (et la catégorie : system, nfs, medias).
-ZONE=home
-
-# Variables d'accès REST (générées par sops) et passphrase de dépôt.
-set -a; . /run/secrets/rendered/restic-rest-env; set +a
-export RESTIC_PASSWORD_FILE=/run/secrets/restic-password-$ZONE
-export RESTIC_REPOSITORY=rest:http://restic.$ZONE.example.net:8888/$(hostname)/system
-
-restic snapshots
-restic restore latest --target /restore
-```
-
-<Aside type="caution" title="Adapter zone and category">
-Set `ZONE` to the repository zone and replace `system` in
-`RESTIC_REPOSITORY` with the category (`nfs`, `medias`) to restore.
-</Aside>
-
 {/* t:p 412d08e5c0d4500d6ea1d3593ed0c459f638c9a4d548b64010b885c7b8f2f83b */}
 ## Verifying
 

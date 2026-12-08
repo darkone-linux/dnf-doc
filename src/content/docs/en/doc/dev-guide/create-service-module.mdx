@@ -11,11 +11,17 @@ import { Steps, Aside } from '@astrojs/starlight/components';
 {/* t:translated-from fr */}
 {/* t:h 0969d11dc450cffcc65ad681249ef027be7f9cccb52293f0b3abbe118357456c */}
 
-{/* t:p d5e8e3db6b50ebb39c9581e589f500582f7d9d352e945f043f1b16da7f86999d */}
-A **"service" module** DNF wires a self-hosted software (web UI, API, storage…) into the framework: reverse proxy, home page, persistence, firewall, SSO and per-host activation. This page describes creating and maintaining such a module, from header to commit, using the `oxicloud` module as a running example.
+{/* t:p c2d00ceee8d1de9b40825221e74887ddd802ccf8683e2c3f9d2560146b698e53 */}
+A DNF **"service" module** wires a self-hosted piece of software (web UI, API,
+storage…) into the framework: reverse proxy, homepage,
+firewall, SSO and per-host activation. This page describes creating and
+maintaining such a module, from header to commit, with the `oxicloud` module
+as a running example.
 
 <Aside type="note" title="Prerequisites">
-Read [Modules](/en/doc/dev-guide/modules/) and [code headers](/en/doc/how-to/dev/code-headers/) first. The detailed options are generated in the [reference](/en/ref/modules/service/).
+First read [The modules](/en/doc/dev-guide/modules/) and the [code
+headers](/en/doc/how-to/dev/code-headers/). The details of the options are generated in
+the [reference](/en/ref/modules/service/).
 </Aside>
 
 {/* t:p 76486290b1c9c3abae090963f47c1e53893ce7e224088dc8301735d395d8e227 */}
@@ -57,8 +63,8 @@ declared in `etc/config.yaml`, resolved by the framework via
 `dnfLib.extractServiceParams`. See [Per-host activation](#registration-and-activation).
 </Aside>
 
-{/* t:p 39c1e7d40a9083fc070b39d990424dffb66f3673b1a72e29227642a1f3fdec8c */}
-### `config` structure
+{/* t:p 85689dbccee7631b6eb93c3098b710f5bc705ef24c403de9701aac573ef22235 */}
+### Structure of `config`
 
 Always `lib.mkMerge` of two blocks:
 
@@ -67,7 +73,7 @@ Always `lib.mkMerge` of two blocks:
 1. **Unconditional block**: registration with the service system and
 
 2. **`lib.mkIf cfg.enable` block**: the actual NixOS configuration (the upstream
-   service, the firewall, the secrets…).
+   service, firewall, secrets...).
 
 </Steps>
 
@@ -96,9 +102,8 @@ module: "Module <name>.nix" {
   config: "config =\nlib.mkMerge"
 }
 
-incond: "Unconditional block always evaluated" {
+incond: "Unconditional block, always evaluated" {
   proxy: Reverse proxy
-  persist: Persistence
   oauth2: OAuth2
 }
 
@@ -135,29 +140,24 @@ A framework module accesses consumer files (`usr/secrets/…`,
 {/* t:p 87e14a0e85d4a423956560abb4ef0c2d28af6a1abfae3394ebc0080188da6477 */}
 ## Registration and activation
 
-{/* t:p 9221473bae5581fa4952ba0835c27a81c72546f53a8a88d310c87c9f914a719b */}
-### Service exposure
+{/* t:p e529f9272be1d3efe08d4e01cb4d670de009d2e14631b0de414b0c2c31aa01f3 */}
+### Exposing the service
 
-The **unconditional** block declares `darkone.system.services.service.<nom>`, read
+The **unconditional** block declares `darkone.system.services.service.<name>`, read
 by `modules/system/services.nix` (registry, homepage) and its submodules
 `services/caddy.nix` (reverse proxy) and `services/oauth2-proxy.nix` (SSO).
 
 ```nix
 darkone.system.services.service.oxicloud = {
   inherit defaultParams;                 # title / description / icon homepage
-  persist = {
-    dirs = [ oxCfg.dataDir ];            # données du service
-    dbDirs = [ config.services.postgresql.dataDir ];
-  };
   proxy.servicePort = srvPort;           # Caddy proxifie vers ce port
 };
 ```
 
-- `proxy.servicePort`: internal HTTP port; the Caddy reverse proxy connects to it
-- `persist.{dirs,dbDirs,varDirs,mediaDirs,…}`: persisted/backed-up paths.
-- `defaultParams`: default metadata (`title`, `description`, `icon`),
-  overridable from `config.yaml`. The `icon` uses the slug
-  [selfh.st](https://selfh.st/icons/) (prefixed with `sh-` by the framework).
+- `proxy.servicePort` : internal HTTP port; the Caddy reverse proxy connects to it
+- `defaultParams` : default metadata (`title`, `description`, `icon`),
+  overridable from `config.yaml`. The `icon` uses the
+  [selfh.st](https://selfh.st/icons/) slug (prefixed with `sh-` by the framework).
 
 ```nix
 defaultParams = {
@@ -167,9 +167,15 @@ defaultParams = {
 };
 ```
 
-Protocols served on the same HTTP port (WebDAV, CalDAV, CardDAV for
+The protocols served on the same HTTP port (WebDAV, CalDAV, CardDAV for
 OxiCloud) naturally go through the single Caddy vhost: nothing special to
 configure.
+
+:::caution[No more `persist` options]
+The registry's `persist.*` options, never read, are removed: remove
+them from any module that set them. The backup takes the whole `/`, databases
+included, see [Backups](/en/doc/admin-guide/maintain/backup/).
+:::
 
 {/* t:p f3cfa4331d8f5c3ab7ade4b8df3a96fa764d22ab5cf9493a9e3e26a1890e7b61 */}
 ### Host activation
@@ -267,19 +273,19 @@ a web service, rely on the automatic reverse proxy (`proxy.servicePort`) + HTTP
 in the clear on the trusted LAN/VPN; do not manage ACME manually.
 </Aside>
 
-{/* t:p a1ae86ae2dc293a9864a5933ab1e6dc10528bc2bd564a0ea7ff245a8dfaf4d9e */}
+{/* t:p 34097b331274df05deb7bd897fae60897e1500e1de3659fd7cca7b30fc31385e */}
 ### Local PostgreSQL
 
-Many upstream modules expose a flag for local database creation. For OxiCloud,
-the option is sufficient (peer auth via socket):
+Many upstream modules expose a flag to create a local database.
+For OxiCloud, the option is enough (peer auth via socket):
 
 ```nix
-services.oxicloud.createLocalDatabase = true;   # creates DB + role "oxicloud"
-services.postgresqlBackup.enable = true;        # backup
+services.oxicloud.createLocalDatabase = true;   # crée base + rôle « oxicloud »
 ```
 
-Persist the PostgreSQL `dataDir` via `persist.dbDirs` (see above). Without an
-upstream option, create DB and role manually (see `matrix.nix`).
+Nothing to set for the backup: every PostgreSQL host exports its databases
+(see [Backups](/en/doc/admin-guide/maintain/backup/)). If no upstream option
+exists, create the database and role by hand (see `matrix.nix`).
 
 {/* t:p cb89811f7cef71425cb6cd6a8f7773224e409bff33101b4987d132cc7b31a541 */}
 ### Sops secrets
