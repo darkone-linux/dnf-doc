@@ -809,6 +809,29 @@ utilisateurs du pont et casse la correspondance des salons existants :
 à ne faire qu'en dernier recours, service arrêté.
 </Aside>
 
+### Salons WhatsApp nommés par un numéro
+
+Depuis mautrix-whatsapp v26.08, les messages privés passent par des
+identifiants LID. Faute de *push name* connu pour le contact, le salon prend
+son numéro de téléphone.
+
+Avec **un seul compte** WhatsApp relié au pont, mettre le nom du carnet
+d'adresses en tête. À plusieurs comptes, s'abstenir&nbsp;: les contacts sont
+partagés et chaque carnet écraserait les noms donnés par les autres.
+
+```nix
+# usr/machines/<host>/configuration.nix
+services.mautrix-whatsapp.settings.network.displayname_template =
+  ''{{or .FullName .BusinessName .PushName .Phone .RedactedPhone "Unknown user"}}'';
+```
+
+Après déploiement, envoyer `!wa sync contacts` au bot WhatsApp&nbsp;: les noms
+des contacts, et donc des salons privés, sont recalculés.
+
+<Aside type="caution" title="À valider">
+Correctif pas encore vérifié en production.
+</Aside>
+
 {/* t:p 3fd2f933e875cc6a67b7b1b40e45b49d676f5497bd6ae01422b5e560b2fe3fdb */}
 ## Voir aussi
 
