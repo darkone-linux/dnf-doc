@@ -323,18 +323,19 @@ On a network where logins are assigned by hand, the risk is low but the gain
 is zero&nbsp;: the manual merge above does the same work, once, knowingly.
 </Aside>
 
-{/* t:p 627d6beb220f86dd139136cf2ab065cc6c07f1d5fd30ee99fa539ef659c59dbe */}
+{/* t:p 13909e6107cbc8ceb029679b066ea68d80a9668f04fd5375f971d8f6c35a80ce */}
 ## Managing bridges
 
-The WhatsApp, Signal, Telegram and Messenger bridges are **enabled by
-default** with Matrix&nbsp;; Discord is **disabled by default**. Set per host in
-the Nix configuration of the machine&nbsp;:
+The WhatsApp, Signal and Messenger bridges are **enabled by default** with
+Matrix&nbsp;; Discord and Telegram are **disabled by default** (the Telegram
+bridge, written in Python, no longer starts). Set per host in the machine's
+nix configuration&nbsp;:
 
 ```nix
 # usr/machines/<host>/configuration.nix
 darkone.service.matrix.bridges = {
   discord.enable = true;     # opt-in
-  messenger.enable = false;  # disable a bridge that is on by default
+  messenger.enable = false;  # disable a default bridge
 };
 ```
 
@@ -350,16 +351,16 @@ Each bridge has its own secrets&nbsp;:
 
 The `as`/`hs` tokens make each bridge's appservice *registration* deterministic
 (see
-[appservice tokens](/en/doc/admin-guide/understand/matrix/#appservice-tokens)).
+[the appservice tokens](/en/doc/admin-guide/understand/matrix/#appservice-tokens)).
 
 <Aside type="caution" title="Migrating an already deployed bridge">
-On a WhatsApp or Signal bridge deployed **before** these tokens were
-introduced, the existing registration keeps the old auto-generated tokens. To switch
-to the sops tokens&nbsp;: delete `/var/lib/mautrix-<bridge>/<bridge>-registration.yaml`,
+On a WhatsApp or Signal bridge deployed **before** the introduction of these
+tokens, the existing registration keeps the old auto-generated tokens. To switch
+to the sops tokens&nbsp;: delete `/var/lib/mautrix-<pont>/<pont>-registration.yaml`,
 restart the bridge (the registration is regenerated from the config), then
 restart `matrix-synapse`. For Messenger and Discord, a simple redeployment
 followed by a Synapse restart is enough&nbsp;: their modules rewrite the
-registration from the config at every startup.
+registration from the config on every start.
 </Aside>
 
 {/* t:p fdcd17e867f835107ff6b82c47796ac9d4dda473b637270fdd4678f01a21b99d */}
@@ -795,6 +796,28 @@ A bridge's data (sessions, room mappings) lives in
 `/var/lib/mautrix-*`. Deleting this directory disconnects **all**
 bridge users and breaks existing room mappings:
 only do this as a last resort, with the service stopped.
+</Aside>
+
+{/* t:p e89d960688f01017053f4727e2aafa02efd39c4be5e9a98d9edbe037174261e1 */}
+### WhatsApp rooms named after a number
+
+Since mautrix-whatsapp v26.08, direct messages go through LID identifiers. With
+no *push name* known for the contact, the room takes their phone number.
+
+With **a single** WhatsApp account linked to the bridge, put the address book
+name first. With several accounts, refrain&nbsp;: contacts are shared and each
+address book would overwrite the names given by the others.
+
+```nix
+# usr/machines/<host>/configuration.nix
+darkone.service.matrix.bridges.whatsapp.contactNames = true;
+```
+
+After deployment, send `!wa sync contacts` to the WhatsApp bot&nbsp;: the contact
+names, and therefore the private rooms, are recalculated.
+
+<Aside type="caution" title="To be validated">
+Fix not yet verified in production.
 </Aside>
 
 {/* t:p 3fd2f933e875cc6a67b7b1b40e45b49d676f5497bd6ae01422b5e560b2fe3fdb */}

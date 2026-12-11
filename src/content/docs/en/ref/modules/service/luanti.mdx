@@ -7,7 +7,7 @@ sidebar:
 {/* t:main */}
 {/* t:h 08912b6c5a38dc933b96c7b140dc6e494f405dce1de1cac9f382a1873e6a12db */}
 
-{/* t:p e6241e111618e3ae020c961e0082c2cfab603b6ddd2264996bff010cf295d88e */}
+{/* t:p 22bfb1b51127a9cef6fb134b696c31cf71e507cbedfa7d9f41566870b0417f88 */}
 Luanti game server, Mineclonia in peaceful mode, for the zone and the tailnet.
 
 :::note[Activation]
@@ -15,6 +15,11 @@ Declare `services: luanti:` on one host of the zone (`config.yaml`). Players
 join `luanti.<zone domain>` from Luanti's *Join Game* tab, on the UDP port
 `dnfConfig.network.ports.luanti` (30200). Clients need no game installed:
 the server streams it on connection.
+:::
+
+:::caution[Personal devices on the tailnet]
+The headscale policy opens only HTTPS to them: add a `policy.extraAcls` rule
+on the HCS, e.g. `dst = [ "<host>:30200" ]` for `autogroup:member`.
 :::
 
 :::tip[Peaceful by default]
@@ -27,15 +32,37 @@ Override with `services.minetest-server.config.mcl_difficulty`. A
 Luanti's default port sits inside the LiveKit media range (30000-30100).
 :::
 
+:::tip[Creative, damage, server settings]
+Plain `services.minetest-server.config` keys, read at every start:
+`creative_mode`, `enable_damage`, `name` (admin player), `default_privs`.
+:::
+
+:::note[Mods]
+`mods` maps a mod (or modpack) directory name to its source tree, always
+loaded through `world/worldmods`. Mineclonia mods only: Minetest Game ones
+(`default:*`) fail to load.
+
+```nix
+darkone.service.luanti.mods.areas = pkgs.fetchzip {
+  url = "https://cdn.content.luanti.org/uploads/<file>.zip"; # ContentDB release
+  hash = "sha256-…";
+};
+```
+:::
+
 World: `/var/lib/minetest/world`, covered by the `restic` system snapshot.
 
-{/* t:p 74c180dfbcf92ef5951ce34e1053b758979a20aae13360d4fc47fb745d096540 */}
+{/* t:p 611ac5a22deafddbf65f35a70154586133ec7d7bbb2b005e363fc1fc30ca9df8 */}
 ## Options
 
 * **enable** `bool` Luanti game server (Mineclonia, peaceful)
+* **mods** `attrs` Mods always loaded, by directory name; each value is the mod's source tree
 
 ```nix
-darkone.service.luanti.enable = false;
+darkone.service.luanti = {
+  enable = false;
+  mods = { };
+};
 ```
 
 Source: [`modules/service/luanti.nix`](https://github.com/darkone-linux/darkone-nixos-framework/blob/main/modules/service/luanti.nix)

@@ -102,13 +102,22 @@ then, with both services stopped: `sudo dnf-mas syn2mas check`,
 Migrer un serveur déjà en production*.
 :::
 
-{/* t:p 142e9885ef43b4d4dc3fc7b12812dcab15cc74553b09d136dd920eeda9403389 */}
+{/* t:p d3946bc8fe0af453ded183216dc979cee38ef1dd24e1de56b20462a1c45fe8a7 */}
 ## Bridges (`bridges.nix`)
 
 mautrix bridges: WhatsApp, Signal, Telegram, Messenger, Discord. Each user
 links their own remote account by talking to the bridge bot
 (`@whatsappbot`, `@signalbot`, ... then `login`); sessions are isolated per
 user. Bridge administrators: cf. "Administrators" above.
+
+Telegram is off by default: the legacy python bridge no longer starts
+(`pkg_resources` removed from setuptools &gt;= 81).
+
+:::caution[WhatsApp contact names]
+Since v26.08, DMs use LID ghosts, often without push name: rooms show the
+phone number. `bridges.whatsapp.contactNames` puts the address-book name
+first; single linked account only, contacts are shared between accounts.
+:::
 
 Double puppeting: official appservice method
 (https://docs.mau.fi/bridges/general/double-puppeting.html). A shared
@@ -169,7 +178,7 @@ AEC advertises itself but does nothing echoes for everyone *else*, never
 for its own user.
 :::
 
-{/* t:p edbde4186c0f3441141ad3a95df7d7c05236d0840b79a083d0304be109f65dd9 */}
+{/* t:p dd0afaa5b4d3de5fb5983fc41e888a94585c748e5936fc13f54f3b55800ffa63 */}
 ## Options
 
 * **enable** `bool` Enable matrix (synapse) service
@@ -178,6 +187,7 @@ for its own user.
 * **matrixRtc.enable** `bool` Enable the MatrixRTC backend (LiveKit SFU) for Element Call group calls.
 * **friendRegistration.enable** `bool` Allow friends to self-register with an invite token (token-gated).
 * **bridges.whatsapp.enable** `bool` Mautrix WhatsApp bridge (login by QR code).
+* **bridges.whatsapp.contactNames** `bool` address-book names for WhatsApp contacts (single linked account only)
 * **bridges.signal.enable** `bool` Mautrix Signal bridge (login by QR code).
 * **bridges.telegram.enable** `bool` Mautrix Telegram bridge (login by phone number).
 * **bridges.messenger.enable** `bool` Mautrix Facebook Messenger bridge (login by cookies).
@@ -192,8 +202,9 @@ darkone.service.matrix = {
   matrixRtc.enable = false;
   friendRegistration.enable = false;
   bridges.whatsapp.enable = true;
+  bridges.whatsapp.contactNames = false;
   bridges.signal.enable = true;
-  bridges.telegram.enable = true;
+  bridges.telegram.enable = false;
   bridges.messenger.enable = true;
   bridges.discord.enable = false;
   shared = {

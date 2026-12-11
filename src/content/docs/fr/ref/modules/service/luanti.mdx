@@ -7,35 +7,62 @@ sidebar:
 {/* t:translated-from en */}
 {/* t:h 08912b6c5a38dc933b96c7b140dc6e494f405dce1de1cac9f382a1873e6a12db */}
 
-{/* t:p e6241e111618e3ae020c961e0082c2cfab603b6ddd2264996bff010cf295d88e */}
+{/* t:p 22bfb1b51127a9cef6fb134b696c31cf71e507cbedfa7d9f41566870b0417f88 */}
 Serveur de jeu Luanti, Mineclonia en mode paisible, pour la zone et le tailnet.
 
 :::note[Activation]
-Déclarez `services: luanti:` sur un hôte de la zone (`config.yaml`). Les joueurs
+Déclarer `services: luanti:` sur un hôte de la zone (`config.yaml`). Les joueurs
 rejoignent `luanti.<zone domain>` depuis l'onglet *Join Game* de Luanti, sur le port UDP
 `dnfConfig.network.ports.luanti` (30200). Les clients n'ont pas besoin d'installer le jeu&nbsp;:
 le serveur le transmet à la connexion.
 :::
 
+:::caution[Appareils personnels sur le tailnet]
+La politique headscale ne leur ouvre que HTTPS&nbsp;: ajouter une règle `policy.extraAcls`
+sur le HCS, par ex. `dst = [ "<host>:30200" ]` pour `autogroup:member`.
+:::
+
 :::tip[Paisible par défaut]
 `mcl_difficulty = peaceful`&nbsp;: pas de monstres hostiles, pas de faim, régénération rapide.
-Surchargez avec `services.minetest-server.config.mcl_difficulty`. Une
-commande de chat `/difficulty` stocke une valeur par monde qui a la priorité.
+Surcharger avec `services.minetest-server.config.mcl_difficulty`. La
+commande de chat `/difficulty` enregistre une valeur par monde qui a priorité.
 :::
 
 :::caution[Pas le port 30000]
-Le port par défaut de Luanti se trouve dans la plage média de LiveKit (30000-30100).
+Le port par défaut de Luanti se trouve dans la plage média LiveKit (30000-30100).
 :::
 
-Monde&nbsp;: `/var/lib/minetest/world`, couvert par l'instantané système `restic`.
+:::tip[Créatif, dégâts, réglages serveur]
+Clés `services.minetest-server.config` simples, lues à chaque démarrage&nbsp;:
+`creative_mode`, `enable_damage`, `name` (joueur admin), `default_privs`.
+:::
 
-{/* t:p 74c180dfbcf92ef5951ce34e1053b758979a20aae13360d4fc47fb745d096540 */}
+:::note[Mods]
+`mods` associe un nom de répertoire de mod (ou de modpack) à son arbre source, toujours
+chargé via `world/worldmods`. Mods Mineclonia uniquement&nbsp;: ceux de Minetest Game
+(`default:*`) ne se chargent pas.
+
+```nix
+darkone.service.luanti.mods.areas = pkgs.fetchzip {
+  url = "https://cdn.content.luanti.org/uploads/<file>.zip"; # ContentDB release
+  hash = "sha256-…";
+};
+```
+:::
+
+Monde&nbsp;: `/var/lib/minetest/world`, couvert par le snapshot système `restic`.
+
+{/* t:p 611ac5a22deafddbf65f35a70154586133ec7d7bbb2b005e363fc1fc30ca9df8 */}
 ## Options
 
 * **enable** `bool` Serveur de jeu Luanti (Mineclonia, paisible)
+* **mods** `attrs` Mods toujours chargés, par nom de répertoire&nbsp;; chaque valeur est l'arbre source du mod
 
 ```nix
-darkone.service.luanti.enable = false;
+darkone.service.luanti = {
+  enable = false;
+  mods = { };
+};
 ```
 
 Source&nbsp;: [`modules/service/luanti.nix`](https://github.com/darkone-linux/darkone-nixos-framework/blob/main/modules/service/luanti.nix)

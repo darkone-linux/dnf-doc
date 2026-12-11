@@ -69,14 +69,34 @@ Secrets sops requis, tous créés par `just configure-admin-host` : `mas-encrypt
 Un serveur antérieur à MAS nécessite la migration `syn2mas` (comptes, mots de passe, sessions, identifiants externes), sinon plus personne ne se connecte. Déployez d'abord, puis, les deux services arrêtés : `sudo dnf-mas syn2mas check`, `... migrate --dry-run`, `... migrate`. Procédure : guide administrateur, *Matrix → Migrer un serveur déjà en production*.
 :::
 
-{/* t:p 142e9885ef43b4d4dc3fc7b12812dcab15cc74553b09d136dd920eeda9403389 */}
+{/* t:p d3946bc8fe0af453ded183216dc979cee38ef1dd24e1de56b20462a1c45fe8a7 */}
 ## Passerelles (`bridges.nix`)
 
-Passerelles mautrix : WhatsApp, Signal, Telegram, Messenger, Discord. Chaque utilisateur relie son propre compte distant en écrivant au bot de la passerelle (`@whatsappbot`, `@signalbot`, ... puis `login`) ; les sessions sont isolées par utilisateur. Administrateurs des passerelles : cf. « Administrateurs » plus haut.
+Passerelles mautrix&nbsp;: WhatsApp, Signal, Telegram, Messenger, Discord. Chaque utilisateur
+lie son propre compte distant en parlant au bot de la passerelle
+(`@whatsappbot`, `@signalbot`, ... puis `login`)&nbsp;; les sessions sont isolées par
+utilisateur. Administrateurs des passerelles&nbsp;: cf. «&nbsp;Administrateurs&nbsp;» ci-dessus.
 
-Double puppeting : méthode officielle des appservices (https://docs.mau.fi/bridges/general/double-puppeting.html). Un jeton d'appservice `doublepuppet` partagé permet aux passerelles d'envoyer les messages d'origine distante au nom du vrai compte matrix de l'utilisateur. Secrets sops requis : `mautrix-doublepuppet-as-token` et `mautrix-doublepuppet-hs-token` (générés par `just configure-admin-host`).
+Telegram est désactivé par défaut&nbsp;: l'ancienne passerelle Python ne démarre plus
+(`pkg_resources` retiré de setuptools &gt;= 81).
 
-Les jetons as/hs de l'appservice de chaque passerelle sont fournis par sops, jamais générés automatiquement : le fichier d'enregistrement est une fonction pure des secrets, donc réinitialiser le répertoire d'état d'une passerelle n'invalide jamais l'enregistrement chargé par synapse (« as_token was not accepted », effacement de l'enregistrement et redémarrage de synapse).
+:::caution[Noms des contacts WhatsApp]
+Depuis la v26.08, les MP utilisent des fantômes LID, souvent sans nom public&nbsp;: les salons affichent le
+numéro de téléphone. `bridges.whatsapp.contactNames` place le nom du carnet d'adresses
+en premier&nbsp;; un seul compte lié uniquement, les contacts sont partagés entre les comptes.
+:::
+
+Double puppeting&nbsp;: méthode officielle via appservice
+(https://docs.mau.fi/bridges/general/double-puppeting.html). Un jeton d'appservice
+`doublepuppet` partagé permet aux passerelles d'envoyer les messages issus du réseau distant
+comme le vrai compte Matrix de l'utilisateur. Secrets sops requis&nbsp;:
+`mautrix-doublepuppet-as-token` et `mautrix-doublepuppet-hs-token`
+(générés par `just configure-admin-host`).
+
+Les jetons as/hs d'appservice de chaque passerelle sont fournis via sops, jamais
+générés automatiquement&nbsp;: le fichier d'enregistrement est une fonction pure des secrets, donc
+réinitialiser le répertoire d'état d'une passerelle n'invalide jamais l'enregistrement chargé par synapse
+("as_token was not accepted", effacement de l'enregistrement + redémarrage de synapse).
 
 {/* t:p 37fd98fa116f4588d9f43dae36960ac840818ba147d5be2fe72fce2a899a5892 */}
 ## Appels (`rtc.nix`)
@@ -106,20 +126,21 @@ Aucun réglage du SFU ne peut corriger un participant qui fait écho :
 Le remède se situe côté appareil : un casque, ou les options de traitement audio d'Element Call. Attention au piège du diagnostic : un combiné dont l'AEC matérielle s'annonce sans rien faire fait écho pour tous les *autres*, jamais pour son propre utilisateur.
 :::
 
-{/* t:p edbde4186c0f3441141ad3a95df7d7c05236d0840b79a083d0304be109f65dd9 */}
+{/* t:p dd0afaa5b4d3de5fb5983fc41e888a94585c748e5936fc13f54f3b55800ffa63 */}
 ## Options
 
-* **enable** `bool` Active le service matrix (synapse)
-* **federation.enable** `bool` Autorise la fédération serveur à serveur. `false` bloque toute fédération.
-* **federation.whitelist** `listOf str` Vide = fédérer avec tous les serveurs ; non vide = seulement ces domaines (entrant + sortant).
-* **matrixRtc.enable** `bool` Active le backend MatrixRTC (SFU LiveKit) pour les appels de groupe d'Element Call.
-* **friendRegistration.enable** `bool` Autorise les amis à s'inscrire eux-mêmes avec un jeton d'invitation (protégé par jeton).
-* **bridges.whatsapp.enable** `bool` Passerelle mautrix WhatsApp (connexion par QR code).
-* **bridges.signal.enable** `bool` Passerelle mautrix Signal (connexion par QR code).
-* **bridges.telegram.enable** `bool` Passerelle mautrix Telegram (connexion par numéro de téléphone).
-* **bridges.messenger.enable** `bool` Passerelle mautrix Facebook Messenger (connexion par cookies).
-* **bridges.discord.enable** `bool` Passerelle mautrix Discord (connexion par QR code, expérimental).
-* **shared** `raw` Valeurs matrix partagées avec les sous-modules `matrix/`.
+* **enable** `bool` Activer le service Matrix (Synapse)
+* **federation.enable** `bool` Autoriser la fédération de serveur à serveur. False bloque toute fédération.
+* **federation.whitelist** `listOf str` Vide = fédérer avec tous les serveurs ; non vide = uniquement ces domaines (entrant + sortant).
+* **matrixRtc.enable** `bool` Activer le backend MatrixRTC (LiveKit SFU) pour les appels de groupe Element Call.
+* **friendRegistration.enable** `bool` Autoriser les proches à s'inscrire eux-mêmes avec un jeton d'invitation (accès par jeton).
+* **bridges.whatsapp.enable** `bool` Passerelle Mautrix WhatsApp (connexion par QR code).
+* **bridges.whatsapp.contactNames** `bool` noms du carnet d'adresses pour les contacts WhatsApp (un seul compte lié uniquement)
+* **bridges.signal.enable** `bool` Passerelle Mautrix Signal (connexion par QR code).
+* **bridges.telegram.enable** `bool` Passerelle Mautrix Telegram (connexion par numéro de téléphone).
+* **bridges.messenger.enable** `bool` Passerelle Mautrix Facebook Messenger (connexion par cookies).
+* **bridges.discord.enable** `bool` Passerelle Mautrix Discord (connexion par QR code, expérimental).
+* **shared** `raw` Valeurs Matrix partagées avec les sous-modules `matrix/`.
 
 ```nix
 darkone.service.matrix = {
@@ -129,8 +150,9 @@ darkone.service.matrix = {
   matrixRtc.enable = false;
   friendRegistration.enable = false;
   bridges.whatsapp.enable = true;
+  bridges.whatsapp.contactNames = false;
   bridges.signal.enable = true;
-  bridges.telegram.enable = true;
+  bridges.telegram.enable = false;
   bridges.messenger.enable = true;
   bridges.discord.enable = false;
   shared = {
