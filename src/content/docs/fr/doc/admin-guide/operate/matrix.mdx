@@ -332,8 +332,9 @@ une fois, en connaissance de cause.
 {/* t:p 627d6beb220f86dd139136cf2ab065cc6c07f1d5fd30ee99fa539ef659c59dbe */}
 ## Gérer les ponts
 
-Les ponts WhatsApp, Signal, Telegram et Messenger sont **activés par
-défaut** avec Matrix&nbsp;; Discord est **désactivé par défaut**. Réglage par hôte dans la
+Les ponts WhatsApp, Signal et Messenger sont **activés par défaut** avec
+Matrix&nbsp;; Discord et Telegram sont **désactivés par défaut** (le pont
+Telegram, en Python, ne démarre plus). Réglage par hôte dans la
 configuration nix de la machine&nbsp;:
 
 ```nix
@@ -821,8 +822,7 @@ partagés et chaque carnet écraserait les noms donnés par les autres.
 
 ```nix
 # usr/machines/<host>/configuration.nix
-services.mautrix-whatsapp.settings.network.displayname_template =
-  ''{{or .FullName .BusinessName .PushName .Phone .RedactedPhone "Unknown user"}}'';
+darkone.service.matrix.bridges.whatsapp.contactNames = true;
 ```
 
 Après déploiement, envoyer `!wa sync contacts` au bot WhatsApp&nbsp;: les noms
