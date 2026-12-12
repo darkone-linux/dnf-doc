@@ -7,8 +7,8 @@ sidebar:
 {/* t:main */}
 {/* t:h 08912b6c5a38dc933b96c7b140dc6e494f405dce1de1cac9f382a1873e6a12db */}
 
-{/* t:p 22bfb1b51127a9cef6fb134b696c31cf71e507cbedfa7d9f41566870b0417f88 */}
-Luanti game server, Mineclonia in peaceful mode, for the zone and the tailnet.
+{/* t:p 7d37bd5d85a3065164aa595c76f406df4fbc6fd4d0c0d2c4fa6e46ace16c16e0 */}
+Luanti game server, Mineclonia in creative peaceful mode, for the zone and the tailnet.
 
 :::note[Activation]
 Declare `services: luanti:` on one host of the zone (`config.yaml`). Players
@@ -33,17 +33,31 @@ Luanti's default port sits inside the LiveKit media range (30000-30100).
 :::
 
 :::tip[Creative, damage, server settings]
-Plain `services.minetest-server.config` keys, read at every start:
-`creative_mode`, `enable_damage`, `name` (admin player), `default_privs`.
+Plain `services.minetest-server.config` keys, read at every start. Defaults:
+`creative_mode = true`, `enable_damage = false`, `default_privs =
+"interact, shout, fast, home, tp"`. Also: `name` (admin player), `motd`.
+`default_privs` covers new accounts only: `/privman` grants older ones.
+:::
+
+:::tip[Shared world]
+Defaults: `areas.self_protection = true` (`/protect`, 4 areas of 64×128×64
+per player), `enable_fire = false`, `mcl_explosions_griefing = false`,
+`enable_rollback_recording = true` (`/rollback`), `mcl_signs_editable =
+true`, `mcl_playersSleepingPercentage = 50`.
 :::
 
 :::note[Mods]
 `mods` maps a mod (or modpack) directory name to its source tree, always
-loaded through `world/worldmods`. Mineclonia mods only: Minetest Game ones
-(`default:*`) fail to load.
+loaded through `world/worldmods`. Mineclonia or game-agnostic mods only:
+Minetest Game ones (`default:*`) fail to load.
+
+Default set, by category, in `luanti/mods.nix`: building and decoration,
+exploration and ambience, transport, shared life, administration, animals and
+farming, automation. A mod of the same name replaces a default one;
+`lib.mkForce` on `mods` replaces the set.
 
 ```nix
-darkone.service.luanti.mods.areas = pkgs.fetchzip {
+darkone.service.luanti.mods.mymod = pkgs.fetchzip {
   url = "https://cdn.content.luanti.org/uploads/<file>.zip"; # ContentDB release
   hash = "sha256-…";
 };
@@ -52,10 +66,10 @@ darkone.service.luanti.mods.areas = pkgs.fetchzip {
 
 World: `/var/lib/minetest/world`, covered by the `restic` system snapshot.
 
-{/* t:p 611ac5a22deafddbf65f35a70154586133ec7d7bbb2b005e363fc1fc30ca9df8 */}
+{/* t:p 41bed9fdb1e1298f7bdd88ae2c9fb62fa054226737559b52d1331589a449d9e8 */}
 ## Options
 
-* **enable** `bool` Luanti game server (Mineclonia, peaceful)
+* **enable** `bool` Luanti game server (Mineclonia, creative, peaceful)
 * **mods** `attrs` Mods always loaded, by directory name; each value is the mod's source tree
 
 ```nix

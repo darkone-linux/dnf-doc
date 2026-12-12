@@ -7,8 +7,8 @@ sidebar:
 {/* t:translated-from en */}
 {/* t:h 08912b6c5a38dc933b96c7b140dc6e494f405dce1de1cac9f382a1873e6a12db */}
 
-{/* t:p 22bfb1b51127a9cef6fb134b696c31cf71e507cbedfa7d9f41566870b0417f88 */}
-Serveur de jeu Luanti, Mineclonia en mode paisible, pour la zone et le tailnet.
+{/* t:p 7d37bd5d85a3065164aa595c76f406df4fbc6fd4d0c0d2c4fa6e46ace16c16e0 */}
+Serveur de jeu Luanti, Mineclonia en mode créatif pacifique, pour la zone et le tailnet.
 
 :::note[Activation]
 Déclarer `services: luanti:` sur un hôte de la zone (`config.yaml`). Les joueurs
@@ -22,40 +22,54 @@ La politique headscale ne leur ouvre que HTTPS&nbsp;: ajouter une règle `policy
 sur le HCS, par ex. `dst = [ "<host>:30200" ]` pour `autogroup:member`.
 :::
 
-:::tip[Paisible par défaut]
+:::tip[Pacifique par défaut]
 `mcl_difficulty = peaceful`&nbsp;: pas de monstres hostiles, pas de faim, régénération rapide.
-Surcharger avec `services.minetest-server.config.mcl_difficulty`. La
-commande de chat `/difficulty` enregistre une valeur par monde qui a priorité.
+Surcharger avec `services.minetest-server.config.mcl_difficulty`. Une
+commande de chat `/difficulty` enregistre une valeur par monde qui prend le dessus.
 :::
 
 :::caution[Pas le port 30000]
-Le port par défaut de Luanti se trouve dans la plage média LiveKit (30000-30100).
+Le port par défaut de Luanti se trouve dans la plage média de LiveKit (30000-30100).
 :::
 
 :::tip[Créatif, dégâts, réglages serveur]
-Clés `services.minetest-server.config` simples, lues à chaque démarrage&nbsp;:
-`creative_mode`, `enable_damage`, `name` (joueur admin), `default_privs`.
+Clés `services.minetest-server.config` simples, lues à chaque démarrage. Valeurs par défaut&nbsp;:
+`creative_mode = true`, `enable_damage = false`, `default_privs =
+"interact, shout, fast, home, tp"`. Aussi&nbsp;: `name` (joueur admin), `motd`.
+`default_privs` ne concerne que les nouveaux comptes&nbsp;: `/privman` accorde les privilèges aux anciens.
+:::
+
+:::tip[Monde partagé]
+Valeurs par défaut&nbsp;: `areas.self_protection = true` (`/protect`, 4 zones de 64×128×64
+par joueur), `enable_fire = false`, `mcl_explosions_griefing = false`,
+`enable_rollback_recording = true` (`/rollback`), `mcl_signs_editable =
+true`, `mcl_playersSleepingPercentage = 50`.
 :::
 
 :::note[Mods]
 `mods` associe un nom de répertoire de mod (ou de modpack) à son arbre source, toujours
-chargé via `world/worldmods`. Mods Mineclonia uniquement&nbsp;: ceux de Minetest Game
-(`default:*`) ne se chargent pas.
+chargé via `world/worldmods`. Mods Mineclonia ou agnostiques du jeu uniquement&nbsp;:
+ceux de Minetest Game (`default:*`) ne se chargent pas.
+
+Jeu par défaut, par catégorie, dans `luanti/mods.nix`&nbsp;: construction et décoration,
+exploration et ambiance, transport, vie partagée, administration, animaux et
+élevage, automatisation. Un mod du même nom remplace celui par défaut&nbsp;;
+`lib.mkForce` sur `mods` remplace l'ensemble.
 
 ```nix
-darkone.service.luanti.mods.areas = pkgs.fetchzip {
+darkone.service.luanti.mods.mymod = pkgs.fetchzip {
   url = "https://cdn.content.luanti.org/uploads/<file>.zip"; # ContentDB release
   hash = "sha256-…";
 };
 ```
 :::
 
-Monde&nbsp;: `/var/lib/minetest/world`, couvert par le snapshot système `restic`.
+Monde&nbsp;: `/var/lib/minetest/world`, couvert par l'instantané système `restic`.
 
-{/* t:p 611ac5a22deafddbf65f35a70154586133ec7d7bbb2b005e363fc1fc30ca9df8 */}
+{/* t:p 41bed9fdb1e1298f7bdd88ae2c9fb62fa054226737559b52d1331589a449d9e8 */}
 ## Options
 
-* **enable** `bool` Serveur de jeu Luanti (Mineclonia, paisible)
+* **enable** `bool` Serveur de jeu Luanti (Mineclonia, créatif, pacifique)
 * **mods** `attrs` Mods toujours chargés, par nom de répertoire&nbsp;; chaque valeur est l'arbre source du mod
 
 ```nix
@@ -65,4 +79,4 @@ darkone.service.luanti = {
 };
 ```
 
-Source&nbsp;: [`modules/service/luanti.nix`](https://github.com/darkone-linux/darkone-nixos-framework/blob/main/modules/service/luanti.nix)
+Source: [`modules/service/luanti.nix`](https://github.com/darkone-linux/darkone-nixos-framework/blob/main/modules/service/luanti.nix)

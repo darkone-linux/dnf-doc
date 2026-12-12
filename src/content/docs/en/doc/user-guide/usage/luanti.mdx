@@ -1,0 +1,178 @@
+---
+title: The Luanti server
+sidebar:
+  label: Luanti server
+  order: 6
+lang: en
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+{/* t:translated-from fr */}
+{/* t:h 299ec12e31f6fb8eb21a91bdbcc1b5ad5439f918bf867786a0857c298c345abc */}
+
+{/* t:p 121d395e7412c4c1612cdc221d033509556dff83c859fe54499f444e872c81d4 */}
+A shared cubic world, to build together. This server is designed to be fun
+and to spark imagination, creativity, mutual aid and collaboration.
+
+{/* t:p 44ed0f8c747969c8f67366ee8fbd5fd7f38a208682eed95ea84793e89c3879cf */}
+## The server world
+
+| Feature | Setting |
+|---|---|
+| Game | Mineclonia, Minecraft-style |
+| Mode | Creative: every block, at will |
+| Monsters | None |
+| Damage | None: no falling, lava or drowning |
+| Fire and TNT | Destroy nothing |
+| Land | Everyone protects their own |
+| Night | Skipped if half the players sleep |
+| Flight | On request to the administrator |
+
+{/* t:p 418b2c61563be811c4c15ec4576d86c4dabdb13bce22240e32505fe066dff3cb */}
+## What the server adds
+
+| Theme | In short |
+|---|---|
+| Building | Furniture, chimneys, 3D ladders, stained glass |
+| Exploring | Biomes, structures, waterfalls, map |
+| Moving around | Cars, airship, planes, portals |
+| Living together | Home, teleportation, protected land |
+| Animals | Leashes, copper golem, little companion |
+| Automating | Moving and storing items |
+
+New biomes and structures appear in still-unexplored areas: you have to go
+far away to find them.
+
+{/* t:p 6f7ead35127d7554fa5e525b36a6259a5d33a3e4a244b4662083f809024ceb29 */}
+## Quick start
+
+<Steps>
+
+1. **Start Luanti**
+
+   Installed on the workstations, along with [the other games](/en/doc/user-guide/usage/games/).
+
+2. **Join the server**
+
+   *Join Game* tab, address `luanti.<domain>` (given by the administrator),
+   port `30200`.
+
+3. **Create your account**
+
+   The first time: pick a name and a password. The account is created on the
+   server.
+
+4. **Wait**
+
+   The first connection downloads the game's images and sounds: it takes longer
+   than the following ones.
+
+5. **Build**
+
+   `I` key: every block in the game, with a search.
+
+</Steps>
+
+{/* t:p 78b676a9b227f05a90c583e44d177bc9acc0827df97f0b36ec79f6426101c6ca */}
+## The keys
+
+| Key | Action |
+|---|---|
+| `Z` `Q` `S` `D` | Move |
+| `Space` | Jump, swim up |
+| `Shift` | Sneak, go down |
+| Left click | Break |
+| Right click | Place, use |
+| Wheel or `1` to `9` | Choose the held item |
+| `I` | Inventory |
+| `T` | Write to other players |
+| `J` | Run fast |
+| `C` | Change view |
+| `Esc` | Menu, quit |
+
+Keys on a French keyboard; they can be changed in Luanti's settings. A command
+(`/home`…) is typed in the window opened by `T`.
+
+{/* t:p 7ac1ff03033dac7271202b7a674b9fac75ae1a5e2a8e065181a782f2d9f3ba92 */}
+## Protecting your build
+
+<Steps>
+
+1. **Take the tool**
+
+   In the inventory, look for `area`: *Area select-n-protect tool*.
+
+2. **Mark two corners**
+
+   Left click on one corner, right click on the opposite corner.
+
+3. **Protect**
+
+   `Shift` + right click, then name the area.
+
+</Steps>
+
+Everyone protects up to 4 areas of 64 × 128 × 64 blocks. Nobody else can break
+or place blocks there.
+
+{/* t:p 90e7c6a1c6c32f3a1f1d404ec316c18b6c635319dac755787f64e785b712efa5 */}
+## Living together
+
+| Command | Effect |
+|---|---|
+| `/sethome` | Save your home |
+| `/home` | Go back to your home |
+| `/tpr <player>` | Ask to join a player |
+| `/tpy` or `/tpn` | Accept or decline a request |
+| `/map` | Map of explored places |
+| `/sit` or `/lay` | Sit down, lie down |
+| `/list_areas` | Your protected areas and their number |
+| `/area_open <number>` | Open (or close again) an area to everyone |
+
+A *Warp Portal* links places: place it, give it a name. A right click on a
+portal offers the others as destinations.
+
+{/* t:p 317925d283d8c1da1f26ade8557e08798ddb756dcdc8ebffae5afcce38160e7c */}
+## The vehicles
+
+- Place the vehicle, then right click to get in.
+- Car: only the one who placed it drives it, the others ride as passengers.
+- Car: at the wheel, right click, then *Go Offboard* to get out.
+
+{/* t:p 0ef5749f2841aa54d2945665583dfff687771175496f1f7d095b7ef4a1278d35 */}
+## Playing together
+
+- Ask before building right next to someone.
+- Open your area to friends for a shared build.
+- Help newcomers: show them the keys and the commands.
+
+{/* t:p 938609b64e2e1217c0db6ceeca57cfadea52087e1a0a2c4319be9b6fdb6ff3b2 */}
+## FAQ
+
+{/* t:p 095187743a9aef755c7b2812296b68c225ca2c067b19680950866714c74ef4cb */}
+### Flying?
+
+Flying (`K` key) is a privilege: ask the administrator for it.
+
+{/* t:p 03751f2a2157de38dbe4f7d4167ebaccd51fc97c72e737f6e50ec318d557cd54 */}
+### `/home` or `/tpr` refused?
+
+Accounts created before these commands existed are not allowed to use them.
+The administrator grants it in a few clicks.
+
+{/* t:p 9c96865408357daa64e668a36ceaafecdaa96e167dc3b82f7582e9d6d10db7b5 */}
+### A damaged build?
+
+Notify the administrator: they can undo a player's changes.
+
+{/* t:p 95cb1eccf7714e077817fefebe4829462c8d3db6eba5b07a2ea9b36763a92d0d */}
+### Subtitles for sounds?
+
+Command `/subtitles`, or the button in the inventory.
+
+{/* t:p f395a1fb28a38af8033247c82e593aa4aa2eb3ffa15d2dd58bc6ddffe9394b64 */}
+### Play from a personal device?
+
+Install [Luanti](https://www.luanti.org/downloads/), then join the
+server via VPN, if the administrator has opened it.
