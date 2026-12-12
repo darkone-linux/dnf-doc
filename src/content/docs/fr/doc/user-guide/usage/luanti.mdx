@@ -1,0 +1,161 @@
+---
+title: Le serveur Luanti
+sidebar:
+  label: Serveur Luanti
+  order: 6
+lang: fr
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Un monde cubique partagé, à bâtir ensemble. Ce serveur est pensé pour être
+ludique et stimuler l'imagination, l'esprit créatif, l'entraide et la
+collaboration.
+
+## Le monde du serveur
+
+| Caractéristique | Réglage |
+|---|---|
+| Jeu | Mineclonia, façon Minecraft |
+| Mode | Créatif : tous les blocs, à volonté |
+| Monstres | Aucun |
+| Dégâts | Aucun : ni chute, ni lave, ni noyade |
+| Feu et TNT | Ne détruisent rien |
+| Terrains | Chacun protège les siens |
+| Nuit | Passée si la moitié des joueurs dort |
+| Vol | Sur demande à l'administrateur |
+
+## Ce que le serveur ajoute
+
+| Thème | En bref |
+|---|---|
+| Construire | Meubles, cheminées, échelles 3D, vitraux |
+| Explorer | Biomes, structures, cascades, carte |
+| Se déplacer | Voitures, dirigeable, avions, portails |
+| Vivre ensemble | Maison, téléportation, terrains protégés |
+| Animaux | Laisses, golem de cuivre, petit compagnon |
+| Automatiser | Transport et stockage d'objets |
+
+Les nouveaux biomes et structures apparaissent dans les zones encore
+inexplorées : il faut partir loin pour les découvrir.
+
+## Démarrage rapide
+
+<Steps>
+
+1. **Lancer Luanti**
+
+   Installé sur les postes, avec [les autres jeux](/fr/doc/user-guide/usage/games/).
+
+2. **Rejoindre le serveur**
+
+   Onglet *Rejoindre une partie*, adresse `luanti.<domaine>` (donnée par
+   l'administrateur), port `30200`.
+
+3. **Créer son compte**
+
+   La première fois : choisir un nom et un mot de passe. Le compte se crée sur
+   le serveur.
+
+4. **Patienter**
+
+   La première connexion télécharge les images et les sons du jeu : elle
+   prend plus de temps que les suivantes.
+
+5. **Construire**
+
+   Touche `I` : tous les blocs du jeu, avec une recherche.
+
+</Steps>
+
+## Les touches
+
+| Touche | Action |
+|---|---|
+| `Z` `Q` `S` `D` | Se déplacer |
+| `Espace` | Sauter, nager vers le haut |
+| `Maj` | S'accroupir, descendre |
+| Clic gauche | Casser |
+| Clic droit | Poser, utiliser |
+| Molette ou `1` à `9` | Choisir l'objet en main |
+| `I` | Inventaire |
+| `T` | Écrire aux autres joueurs |
+| `J` | Courir vite |
+| `C` | Changer de vue |
+| `Échap` | Menu, quitter |
+
+Touches d'un clavier français ; elles se changent dans les paramètres de
+Luanti. Une commande (`/home`…) s'écrit dans la fenêtre ouverte par `T`.
+
+## Protéger sa construction
+
+<Steps>
+
+1. **Prendre l'outil**
+
+   Dans l'inventaire, chercher `area` : *Area select-n-protect tool*.
+
+2. **Marquer deux coins**
+
+   Clic gauche sur un coin, clic droit sur le coin opposé.
+
+3. **Protéger**
+
+   `Maj` + clic droit, puis nommer la zone.
+
+</Steps>
+
+Chacun protège jusqu'à 4 zones de 64 × 128 × 64 blocs. Personne d'autre ne
+peut y casser ni y poser de blocs.
+
+## Vivre ensemble
+
+| Commande | Effet |
+|---|---|
+| `/sethome` | Enregistrer sa maison |
+| `/home` | Revenir à sa maison |
+| `/tpr <joueur>` | Demander à rejoindre un joueur |
+| `/tpy` ou `/tpn` | Accepter ou refuser une demande |
+| `/map` | Carte des lieux explorés |
+| `/sit` ou `/lay` | S'asseoir, s'allonger |
+| `/list_areas` | Ses zones protégées et leur numéro |
+| `/area_open <numéro>` | Ouvrir (ou refermer) une zone à tous |
+
+Un *Warp Portal* relie des lieux : le poser, lui donner un nom. Un clic droit
+sur un portail propose les autres comme destinations.
+
+## Les véhicules
+
+- Poser le véhicule, puis clic droit pour monter.
+- Voiture : seul celui qui l'a posée la conduit, les autres montent en passagers.
+- Voiture : au volant, clic droit, puis *Go Offboard* pour descendre.
+
+## Jouer ensemble
+
+- Demander avant de construire tout près de quelqu'un.
+- Ouvrir sa zone aux amis pour un chantier commun.
+- Aider les nouveaux : montrer les touches, les commandes.
+
+## FAQ
+
+### Voler ?
+
+Le vol (touche `K`) est un privilège : le demander à l'administrateur.
+
+### `/home` ou `/tpr` refusés ?
+
+Les comptes créés avant l'arrivée de ces commandes n'ont pas le droit de les
+utiliser. L'administrateur l'accorde en quelques clics.
+
+### Une construction abîmée ?
+
+Prévenir l'administrateur : il peut annuler les modifications d'un joueur.
+
+### Des sous-titres pour les sons ?
+
+Commande `/subtitles`, ou bouton dans l'inventaire.
+
+### Jouer depuis un appareil personnel ?
+
+Installer [Luanti](https://www.luanti.org/downloads/), puis rejoindre le
+serveur via le VPN, si l'administrateur l'a ouvert.
