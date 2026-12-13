@@ -369,7 +369,8 @@ machine](/fr/doc/admin-guide/install/add-host/).
 :::
 
 L'argument `ip` vaut `auto` par défaut&nbsp;: l'adresse est calculée comme pour
-`full-install`, inutile de la relever.
+`full-install`, inutile de la relever. Un 5ᵉ argument `port`, après `do`, donne
+le port SSH redirigé par la box (voir `full-install`).
 
 :::caution[L'adresse doit être celle que la machine garde]
 `nixos-anywhere` fige son adresse cible pour toute la durée du run et ne sait
@@ -447,7 +448,7 @@ formater un volume chiffré. La recette le signale.
 :::
 
 {/* t:p 227a9eacb75bce4bb125efb901ae5441a36a10bb18c3bf1ba4678b6a4689dcf0 */}
-### ✳️ `full-install <hôte> [user] [ip]` ⭐
+### ✳️ `full-install <hôte> [user] [ip] [port]` ⭐
 
 Chaîne complète&nbsp;: `install` + attente reboot + `unlock` + `configure` +
 `apply` + `gc` + reboot.
@@ -473,9 +474,16 @@ recette s'arrête après l'installation et demande de brancher le poste sur un
 port LAN de la passerelle&nbsp;: elle reprend seule (30 minutes d'attente au
 plus). Voir [Passerelle](/fr/doc/admin-guide/install/gateway/#installer-la-passerelle).
 
+Machine joignable par une redirection de port de la box dont la source n'est
+pas 22&nbsp;: donner l'adresse de la box et ce port. Toute la chaîne
+(installateur, système installé, `apply`) passe alors par lui, via la
+redirection SSH de `roaming`, retirée en fin de course. Un hôte chiffré se
+déverrouille toujours sur le port 2222, à rediriger tel quel.
+
 ```sh
 just full-install myserver
-just full-install myserver nixos 10.0.3.42   # adresse forcée
+just full-install myserver nixos 10.0.3.42           # adresse forcée
+just full-install myserver nixos 203.0.113.10 2022   # box : 2022 → 22
 ```
 
 {/* t:p 6aadc92efaf428e74d94138d2bc11288a0c13f2abe5d06c27d739da8f10734f4 */}
@@ -536,7 +544,7 @@ Relit la sauvegarde de `backup-admin`, mêmes arguments, et la compare aux clés
 et au dernier commit du projet.
 
 {/* t:p 865f0750feeb2e5de985ac71cf4c03c9686ede99e3c74b45939a00ab19a05b91 */}
-### ✳️ `configure <hôte> [ip]`
+### ✳️ `configure <hôte> [ip] [port]`
 
 Enchaîne `copy-id` → `copy-hw` → `push-key` → `luks` (ce dernier ne fait rien
 sur un hôte non chiffré).
@@ -549,8 +557,9 @@ machine revenue chez elle.
 :::caution[Uniquement pour un hôte réellement ailleurs]
 La redirection désactive la vérification de la clé d'hôte, **et elle le reste
 tant qu'on ne la retire pas**. Elle n'est donc posée que si l'adresse utilisée
-n'est ni le nom de l'hôte ni l'adresse fixe de sa zone. `just install` retire au
-passage celle qu'aurait pu laisser une installation interrompue.
+n'est ni le nom de l'hôte ni l'adresse fixe de sa zone, ou si un `port` autre
+que 22 est donné (redirection de la box). `just install` retire au passage celle
+qu'aurait pu laisser une installation interrompue.
 :::
 
 ```sh
@@ -662,14 +671,15 @@ just luks myserver passwd
 ```
 
 {/* t:p 40874d9bfd781dfb02423530d635f069985c211874beaaa18c75567a4056b453 */}
-### ✳️ `roaming [hôte] [ip]`
+### ✳️ `roaming [hôte] [ip] [port]`
 
 Redirige SSH vers un hôte branché hors de sa zone, le temps de l'installation.
 Colmena s'adresse à un nœud par son nom, qui désigne son adresse d'origine&nbsp;;
 cette redirection le renvoie là où la machine se trouve vraiment.
 
 Posée par `just configure` quand c'est nécessaire, retirée par `full-install`
-en fin de course. Sans argument, affiche les redirections en cours.
+en fin de course. Sans argument, affiche les redirections en cours. Avec un
+`port` autre que 22, la redirection vaut aussi pour l'adresse elle-même.
 
 ```sh
 just roaming             # afficher
