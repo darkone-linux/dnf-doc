@@ -349,7 +349,7 @@ just bump          # niveau déduit des commits
 
 L'installation d'un nouvel hôte suit un enchaînement précis.
 
-{/* t:p 3273d1052df83499f2d83f572871b2074ebdbc6b44b428898d4b79b0c3514334 */}
+{/* t:p b561d57b5a5f6ce3bed36afbdf58cf39d5894501b975a704f63def5a291361ab */}
 ### ✳️ `install <hôte> [user] [ip]`
 
 Formate les disques via **disko** et installe NixOS via **nixos-anywhere**.
@@ -447,7 +447,7 @@ des fichiers et la clé de formatage&nbsp;: le mode test ne peut donc pas
 formater un volume chiffré. La recette le signale.
 :::
 
-{/* t:p 227a9eacb75bce4bb125efb901ae5441a36a10bb18c3bf1ba4678b6a4689dcf0 */}
+{/* t:p c3428b0d478b410a5bdfda5e122b91590d26e77782ef1da891b67f77c257f5b5 */}
 ### ✳️ `full-install <hôte> [user] [ip] [port]` ⭐
 
 Chaîne complète&nbsp;: `install` + attente reboot + `unlock` + `configure` +
@@ -543,7 +543,7 @@ just backup-admin /dev/disk/by-label/SECOURS
 Relit la sauvegarde de `backup-admin`, mêmes arguments, et la compare aux clés
 et au dernier commit du projet.
 
-{/* t:p 865f0750feeb2e5de985ac71cf4c03c9686ede99e3c74b45939a00ab19a05b91 */}
+{/* t:p 8ca0fd26210c8551d5adcb29207a849772ce52b963a4c05c3435774e5ec071fd */}
 ### ✳️ `configure <hôte> [ip] [port]`
 
 Enchaîne `copy-id` → `copy-hw` → `push-key` → `luks` (ce dernier ne fait rien
@@ -670,7 +670,7 @@ just luks myserver show
 just luks myserver passwd
 ```
 
-{/* t:p 40874d9bfd781dfb02423530d635f069985c211874beaaa18c75567a4056b453 */}
+{/* t:p 1e79cbfc78e541b1d9428a851558b8b484fafbfba2d861a40805ff83e923df40 */}
 ### ✳️ `roaming [hôte] [ip] [port]`
 
 Redirige SSH vers un hôte branché hors de sa zone, le temps de l'installation.

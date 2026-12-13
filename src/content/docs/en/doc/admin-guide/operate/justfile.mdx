@@ -325,63 +325,63 @@ just bump          # level inferred from commits
 
 Installing a new host follows a precise sequence.
 
-{/* t:p 3273d1052df83499f2d83f572871b2074ebdbc6b44b428898d4b79b0c3514334 */}
-### ✳️ `install <hôte> [user] [ip]`
+{/* t:p b561d57b5a5f6ce3bed36afbdf58cf39d5894501b975a704f63def5a291361ab */}
+### ✳️ `install <host> [user] [ip]`
 
 Formats the disks via **disko** and installs NixOS via **nixos-anywhere**.
 
 :::danger[Destructive]
-All data on the target host is erased. A confirmation is requested before
-running.
+All data on the target host is erased. A confirmation is
+requested before running.
 :::
 
 :::note[Required configuration]
 The host must have a complete `disko` block in `etc/config.yaml` (profile and
-`devices`, hence `usr/machines/<hôte>/install/disko.nix`), a `mac` key and a
-fixed address (`zone: "<zone>:<x.y>"`). The last two are checked before any
-formatting&nbsp;: without them, the machine changes address on the reboot that
-follows the installation. See [Adding a
+`devices`, hence `usr/machines/<host>/install/disko.nix`), a `mac` key and a
+fixed address (`zone: "<zone>:<x.y>"`). The last two points are checked before any
+formatting&nbsp;: without them, the machine changes address at the reboot that follows
+the installation. See [Add a
 machine](/en/doc/admin-guide/install/add-host/).
 :::
 
 The `ip` argument defaults to `auto`&nbsp;: the address is computed as for
-`full-install`, no need to look it up.
+`full-install`, no need to look it up. A 5th argument `port`, after `do`, gives
+the SSH port forwarded by the box (see `full-install`).
 
 :::caution[The address must be the one the machine keeps]
-`nixos-anywhere` locks its target address for the whole duration of the run and
-cannot follow a renumbering. But the installer redoes a DHCP&nbsp;: if the
-machine was until then running on a dynamic lease older than its reservation
-(the typical case of an installation **over another system**), it switches to
-its reserved address in the middle of the installation and the run talks into
-the void.
+`nixos-anywhere` locks its target address for the whole duration of the run and cannot
+follow a renumbering. But the installer runs DHCP again&nbsp;: if the
+machine had been running until then on a dynamic lease older than its reservation
+(the typical case of an installation **over another system**), it
+switches to its reserved address mid-installation and the run talks into the
+void.
 
 The recipe therefore refuses to start on an address the host does not keep, and
-displays those it accepts. Before installing over an existing OS, reboot the
-machine so it takes its reserved address.
+displays the ones it accepts. Before installing over an existing OS,
+restart the machine so that it takes its reserved address.
 :::
 
-Before formatting, the recipe reports what would make the rest fail, then asks
-for confirmation&nbsp;:
+Before formatting, the recipe reports what would make the rest fail, then
+asks for confirmation&nbsp;:
 
 | Alert | What to do |
 |---|---|
-| Host name unknown to the workstation | `just apply <passerelle locale>` |
+| Host name unknown to the workstation | `just apply <local gateway>` |
 | HCS not up to date for the host | `just apply hcs` |
 | Encrypted host outside any zone | Also forward port 2222 |
 
 Before the very first question, it also lists the uncommitted changes outside
 the host&nbsp;: they will go into its commits.
 
-The recipe also drops onto the target, **before** the system installation, the
+The recipe also deposits on the target, **before** the installation of the system, the
 age key `/etc/sops/age/infra.key` (except on an
-[isolated host](/en/doc/admin-guide/operate/secrets/#isolated-hosts)) and, on an
-encrypted host, the SSH host key of its initrd&nbsp;: sops works from the first
-activation and the very first boot already listens on port 2222. The volume is
-formatted with the fleet's shared passphrase, so there is nothing to type.
+[isolated host](/en/doc/admin-guide/operate/secrets/#isolated-hosts)) and, on an encrypted host, the SSH host key of its initrd&nbsp;: sops works from the very first
+activation and the very first boot already listens on port 2222. The volume
+is formatted with the shared fleet passphrase, so there is nothing to type.
 
-On an isolated host, it first seals its `usr/secrets/hosts/<hôte>.yaml` file for
-the installer's host key, which the installed system takes over&nbsp;: the build
-finds it, without going through `just space-init`.
+On an isolated host, it first seals its `usr/secrets/hosts/<host>.yaml` file
+for the installer's host key, which the installed system takes over&nbsp;: the
+build finds it, without going through `just space-init`.
 
 ```sh
 just install myserver
@@ -389,10 +389,10 @@ just install myserver nixos 10.0.0.5     # IP personnalisée
 just install myserver nix auto test      # VM test uniquement
 ```
 
-With the `nixos` user (ISO), the recipe pairs the machine itself&nbsp;: it reads
-its host key, asks for the pairing code if one is needed, then runs the whole
-installation in a tunnel held to that key (copy, formatting, secrets)&nbsp;:
-another machine at the same address makes the recipe fail. See
+With the `nixos` user (ISO), the recipe pairs the machine itself&nbsp;:
+it reads its host key, asks for the pairing code if one is needed, then routes
+the whole installation through a tunnel tied to that key (copy, formatting,
+secrets)&nbsp;: another machine at the same address makes the recipe fail. See
 [Gateway](/en/doc/admin-guide/install/gateway/#the-pairing-code).
 
 Two environment variables are used by `darkone add gateway`&nbsp;:
@@ -400,57 +400,64 @@ Two environment variables are used by `darkone add gateway`&nbsp;:
 | Variable | Effect |
 |---|---|
 | `DNF_INSTALL_CONFIRMED=1` | skips the disk formatting question |
-| `DNF_PAIR_HOSTKEY=<clé>` | rejects any other host key, before any secret and any formatting |
+| `DNF_PAIR_HOSTKEY=<key>` | rejects another host key, before any secret and any formatting |
 
 `DNF_PAIR_HOSTKEY` requires the `nixos` user (no pairing otherwise). The
-pre-check's *Continue anyway?* question is still asked.
+*Continue anyway?* question of the pre-check is still asked.
 
-`nixos-anywhere` and `disko` are the ones pinned by the framework, tested with
+`nixos-anywhere` and `disko` are the ones locked by the framework, tested with
 it&nbsp;: `nix run .#nixos-anywhere` and `nix run .#disko` from the project.
 
 :::note[The installation seals the host]
-Just before formatting, `install` writes `usr/machines/<hôte>/install/state.nix`
+Just before formatting, `install` writes `usr/machines/<host>/install/state.nix`
 (`stateVersion` of the current nixpkgs release)&nbsp;: the disk layout and the
 `stateVersion` are now frozen, even in case of reinstallation. The hardware
-report (`hardware/`) is committed as soon as `nixos-anywhere` ends. See [Machine
-directory](/en/doc/how-to/admin/machines-layout/).
+report (`hardware/`) is committed as soon as `nixos-anywhere` finishes. See [Machine
+folder](/en/doc/how-to/admin/machines-layout/).
 :::
 
 :::caution[LUKS and `do=test`]
-`nixos-anywhere` rejects `--vm-test` together with the options that drop files
-and the formatting key&nbsp;: test mode therefore cannot format an encrypted
-volume. The recipe reports this.
+`nixos-anywhere` refuses `--vm-test` together with the options that deposit
+files and the formatting key&nbsp;: test mode therefore cannot
+format an encrypted volume. The recipe reports it.
 :::
 
-{/* t:p 227a9eacb75bce4bb125efb901ae5441a36a10bb18c3bf1ba4678b6a4689dcf0 */}
-### ✳️ `full-install <hôte> [user] [ip]` ⭐
+{/* t:p c3428b0d478b410a5bdfda5e122b91590d26e77782ef1da891b67f77c257f5b5 */}
+### ✳️ `full-install <host> [user] [ip] [port]` ⭐
 
-Full chain&nbsp;: `install` + wait for reboot + `unlock` + `configure` +
+Full chain&nbsp;: `install` + reboot wait + `unlock` + `configure` +
 `apply` + `gc` + reboot.
 
 The starting address is computed on its own&nbsp;: the host name in its own
-zone, the reserved transit address if it is plugged in elsewhere. See [Machines
-outside their zone](/en/doc/admin-guide/understand/network/#machines-outside-their-zone).
+zone, the transit address reserved if it is plugged in elsewhere. See [Machines outside
+their zone](/en/doc/admin-guide/understand/network/#machines-outside-their-zone).
 
 After the reboot, the machine has not necessarily come back to the same
-place&nbsp;: the recipe probes **all** its known addresses, on ports 22 and
-2222, and continues on the one that answers. An encrypted host is unlocked along
-the way by `just unlock`.
+place&nbsp;: the recipe probes **all** its known addresses, on ports
+22 and 2222, and continues on the one that answers. An encrypted host is unlocked
+along the way by `just unlock`.
 
-The final reboot is not decorative&nbsp;: `apply` activates the user space but
-not the kernel or the initrd, and this reboot is the only automatic proof that
-the machine comes back **on its own**. On an encrypted host, it proves at the
-same time that remote unlocking works, while you are still in front of it and
-not at the first power outage. `unlock` is therefore called again right after.
+The final reboot is not decorative&nbsp;: `apply` activates the user space
+but not the kernel nor the initrd, and this reboot is the only automated proof
+that the machine starts **on its own**. On an encrypted host, it also proves
+that remote unlocking works, while you are still there and not at the first power
+outage. `unlock` is therefore called again right after.
 
 For its zone's gateway, installed from a workstation plugged into the box, the
-recipe stops after installation and asks you to plug the workstation into a LAN
-port on the gateway&nbsp;: it resumes on its own (waiting up to 30 minutes). See
-[Gateway](/en/doc/admin-guide/install/gateway/#install-the-gateway).
+recipe stops after the installation and asks to plug the workstation into a LAN
+port of the gateway&nbsp;: it resumes on its own (30 minutes of waiting at most).
+See [Gateway](/en/doc/admin-guide/install/gateway/#install-the-gateway).
+
+Machine reachable through a box port forward whose source is not 22&nbsp;: give
+the box's address and that port. The whole chain
+(installer, installed system, `apply`) then goes through it, via the SSH
+forward of `roaming`, removed at the end. An encrypted host always unlocks
+on port 2222, to be forwarded as-is.
 
 ```sh
 just full-install myserver
-just full-install myserver nixos 10.0.3.42   # adresse forcée
+just full-install myserver nixos 10.0.3.42           # adresse forcée
+just full-install myserver nixos 203.0.113.10 2022   # box : 2022 → 22
 ```
 
 {/* t:p 6aadc92efaf428e74d94138d2bc11288a0c13f2abe5d06c27d739da8f10734f4 */}
@@ -498,15 +505,23 @@ just backup-admin /dev/disk/by-label/SECOURS
 
 Reads back the `backup-admin` backup, same arguments, and compares it to the keys and the latest commit of the project.
 
-{/* t:p 865f0750feeb2e5de985ac71cf4c03c9686ede99e3c74b45939a00ab19a05b91 */}
-### ✳️ `configure <host> [ip]`
+{/* t:p 8ca0fd26210c8551d5adcb29207a849772ce52b963a4c05c3435774e5ec071fd */}
+### ✳️ `configure <host> [ip] [port]`
 
-Chains `copy-id` → `copy-hw` → `push-key` → `luks` (the last one does nothing on a non-encrypted host).
+Chains `copy-id` → `copy-hw` → `push-key` → `luks` (the latter does nothing
+on a non-encrypted host).
 
-The address is resolved once and passed to the whole chain. If the host is plugged outside its zone, the SSH redirection is set up in the process, so that the following `apply` reaches it: `just roaming-clear <host>` once the machine is back home.
+The address is resolved once and passed to the whole chain. If the host is
+plugged in outside its zone, the SSH forward is set immediately after, so that
+the `apply` that follows can reach it&nbsp;: `just roaming-clear <host>` once the
+machine is back home.
 
-:::caution[Only for a host genuinely elsewhere]
-The redirection disables host key verification, **and it stays that way until it is removed**. It is therefore only set if the used address is neither the host name nor the fixed address of its zone. `just install` removes, along the way, any one an interrupted installation might have left.
+:::caution[Only for a host actually elsewhere]
+The forward disables host key verification, **and it stays disabled as long as
+it is not removed**. It is therefore only set if the address used is neither the
+host name nor the fixed address of its zone, or if a `port` other than 22 is
+given (box forward). `just install` removes along the way the one that an
+interrupted installation may have left.
 :::
 
 ```sh
@@ -610,16 +625,20 @@ just luks myserver show
 just luks myserver passwd
 ```
 
-{/* t:p 40874d9bfd781dfb02423530d635f069985c211874beaaa18c75567a4056b453 */}
-### ✳️ `roaming [host] [ip]`
+{/* t:p 1e79cbfc78e541b1d9428a851558b8b484fafbfba2d861a40805ff83e923df40 */}
+### ✳️ `roaming [host] [ip] [port]`
 
-Redirects SSH to a host connected outside its zone, for the duration of the installation. Colmena addresses a node by its name, which refers to its original address; this redirect points it to where the machine actually is.
+Forwards SSH to a host plugged in outside its zone, for the duration of the installation.
+Colmena addresses a node by its name, which designates its original address&nbsp;;
+this forward sends it where the machine really is.
 
-Set up by `just configure` when needed, removed by `full-install` at the end of the run. Without arguments, displays the current redirects.
+Set by `just configure` when necessary, removed by `full-install`
+at the end. Without an argument, displays the current forwards. With a
+`port` other than 22, the forward also applies to the address itself.
 
 ```sh
-just roaming             # display
-just roaming myserver    # redirect (computed address)
+just roaming             # afficher
+just roaming myserver    # rediriger (adresse calculée)
 ```
 
 {/* t:p cbad707b656990002f7ba9d6b5ef822db230d05f099c0bfc0080cf0d7c9bfe99 */}
