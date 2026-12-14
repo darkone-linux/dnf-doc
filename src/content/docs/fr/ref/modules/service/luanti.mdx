@@ -7,36 +7,36 @@ sidebar:
 {/* t:translated-from en */}
 {/* t:h 08912b6c5a38dc933b96c7b140dc6e494f405dce1de1cac9f382a1873e6a12db */}
 
-{/* t:p 7d37bd5d85a3065164aa595c76f406df4fbc6fd4d0c0d2c4fa6e46ace16c16e0 */}
+{/* t:p ccb6e29a9efe5e8e703306396b3ebd1b53b2024db5b00a14e75473f06d6e8644 */}
 Serveur de jeu Luanti, Mineclonia en mode créatif pacifique, pour la zone et le tailnet.
 
 :::note[Activation]
-Déclarer `services: luanti:` sur un hôte de la zone (`config.yaml`). Les joueurs
+Déclarez `services: luanti:` sur un hôte de la zone (`config.yaml`). Les joueurs
 rejoignent `luanti.<zone domain>` depuis l'onglet *Join Game* de Luanti, sur le port UDP
 `dnfConfig.network.ports.luanti` (30200). Les clients n'ont pas besoin d'installer le jeu&nbsp;:
 le serveur le transmet à la connexion.
 :::
 
 :::caution[Appareils personnels sur le tailnet]
-La politique headscale ne leur ouvre que HTTPS&nbsp;: ajouter une règle `policy.extraAcls`
+La politique headscale ne leur ouvre que HTTPS&nbsp;: ajoutez une règle `policy.extraAcls`
 sur le HCS, par ex. `dst = [ "<host>:30200" ]` pour `autogroup:member`.
 :::
 
 :::tip[Pacifique par défaut]
 `mcl_difficulty = peaceful`&nbsp;: pas de monstres hostiles, pas de faim, régénération rapide.
-Surcharger avec `services.minetest-server.config.mcl_difficulty`. Une
-commande de chat `/difficulty` enregistre une valeur par monde qui prend le dessus.
+Surchargez avec `services.minetest-server.config.mcl_difficulty`. Une
+commande de chat `/difficulty` enregistre une valeur par monde qui la remplace.
 :::
 
 :::caution[Pas le port 30000]
-Le port par défaut de Luanti se trouve dans la plage média de LiveKit (30000-30100).
+Le port par défaut de Luanti se trouve dans la plage média LiveKit (30000-30100).
 :::
 
-:::tip[Créatif, dégâts, réglages serveur]
-Clés `services.minetest-server.config` simples, lues à chaque démarrage. Valeurs par défaut&nbsp;:
+:::tip[Créatif, dégâts, réglages du serveur]
+Clés simples de `services.minetest-server.config`, lues à chaque démarrage. Valeurs par défaut&nbsp;:
 `creative_mode = true`, `enable_damage = false`, `default_privs =
-"interact, shout, fast, home, tp"`. Aussi&nbsp;: `name` (joueur admin), `motd`.
-`default_privs` ne concerne que les nouveaux comptes&nbsp;: `/privman` accorde les privilèges aux anciens.
+"interact, shout, fast, home, tp, warp_user"`. Aussi&nbsp;: `name` (joueur admin),
+`motd`. `default_privs` ne concerne que les nouveaux comptes&nbsp;: `/privman` les accorde aux anciens.
 :::
 
 :::tip[Monde partagé]
@@ -47,13 +47,13 @@ true`, `mcl_playersSleepingPercentage = 50`.
 :::
 
 :::note[Mods]
-`mods` associe un nom de répertoire de mod (ou de modpack) à son arbre source, toujours
-chargé via `world/worldmods`. Mods Mineclonia ou agnostiques du jeu uniquement&nbsp;:
+`mods` associe le nom du répertoire d'un mod (ou modpack) à son arbre source, toujours
+chargé via `world/worldmods`. Uniquement des mods Mineclonia ou indépendants du jeu&nbsp;:
 ceux de Minetest Game (`default:*`) ne se chargent pas.
 
-Jeu par défaut, par catégorie, dans `luanti/mods.nix`&nbsp;: construction et décoration,
+Ensemble par défaut, par catégorie, dans `luanti/mods.nix`&nbsp;: construction et décoration,
 exploration et ambiance, transport, vie partagée, administration, animaux et
-élevage, automatisation. Un mod du même nom remplace celui par défaut&nbsp;;
+agriculture, automatisation. Un mod du même nom remplace celui par défaut&nbsp;;
 `lib.mkForce` sur `mods` remplace l'ensemble.
 
 ```nix
