@@ -1,0 +1,126 @@
+---
+title: Claude in the Luanti world
+sidebar:
+  label: Claude & Luanti
+  order: 20
+lang: en
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+{/* t:translated-from fr */}
+{/* t:h 19d587d6f0b502e8bd051c7b14fa325d1a46d29ebcd1cc7f8084e5bcfe2fae5d */}
+
+{/* t:p a258f63a1e008662140d6b5f84cb6f43c53aa452f0518e9a6d214d01e1a5c65d */}
+The `luanti-mcp` service gives [Claude](https://claude.ai) tools to act
+on the [Luanti server](/en/doc/user-guide/usage/luanti/): simple commands
+("go home") and full builds ("a farm in this cave"), with preview, undo,
+and memory of corrections.
+
+{/* t:p 5ccdcae185d9e3d8c104611ca286ad24caa5ab6f38597cc62f23fd5cbe694d1c */}
+## How it works
+
+| Element | Role |
+|---|---|
+| `claude_bridge` mod | The only one that modifies the world |
+| `luanti-mcp` service | MCP tools, plans, previews |
+| Claude Code | Dialogue, reasoning, critique |
+
+- Claude acts on the world and on the server administrator's character
+  (the `name` setting), never on other players.
+- A build is a declarative JSON plan: no code from the model runs on the
+  server.
+- Areas protected by other players are rejected.
+
+{/* t:p 5512a9ef8bb8de2283ba0e56a482c9c11bc71019fe3ce49632993de24e1d292f */}
+## Setup
+
+:::caution[To be validated]
+Tested on a local server, not yet on a fleet server.
+:::
+
+<Steps>
+
+1. **Declare the service**
+
+   In `config.yaml`, on the `luanti` host: `luanti-mcp:`.
+
+2. **Generate the token**
+
+   `just configure-admin-host` creates the `luanti-mcp-token` secret.
+
+3. **Deploy**
+
+   Game host and the zone's gateway.
+
+4. **Connect Claude Code**
+
+   Read the token with `just sops`, then:
+
+   ```sh
+   claude mcp add --transport http luanti \
+     https://luanti-mcp.<domaine>/mcp \
+     --header "Authorization: Bearer <jeton>"
+   ```
+
+</Steps>
+
+Access is restricted to the local network and the tailnet.
+
+{/* t:p 300194b3af87f6e49895566e0eeb837f506800c09e1bf3f94b82994694aa22c5 */}
+## Usage
+
+Be connected to the game, then talk to Claude in Claude Code.
+
+| Request | What Claude does |
+|---|---|
+| "Go home" | Runs `/home` for you |
+| "Mount the white horse" | Finds it, approaches, right-clicks |
+| "A farm in this cave" | Survey, questions, preview, build |
+| "Undo" | Restores the previous area |
+| "Remember: slate roofs" | Adds a lesson |
+
+For a build, Claude surveys the terrain, asks questions, shows an image
+preview, critiques it, then builds after your approval. Progress is
+displayed in the game chat.
+
+{/* t:p 782b06e0251dcbc8ae04b535c16edefefad077ebb9cd2e9e1a0a70effe537cf2 */}
+## Limit consumption
+
+- **3 previews** at most per project: after that, Claude presents the best
+  version and asks for your feedback.
+- Only one short critique per preview, images limited to 1024 px.
+- For these sessions, a medium effort is enough: use the `/effort` command
+  in Claude Code.
+
+{/* t:p c59bec73bb45ecf6018784abdcc3b828fff8d7bc4ad8cd1acb6d63d4650aa14f */}
+## From a phone
+
+:::caution[To be validated]
+Not tested with this service.
+:::
+
+Run `claude --remote-control` on the computer, then resume the session in
+the Claude app on the phone. The computer must stay on.
+
+{/* t:p 938609b64e2e1217c0db6ceeca57cfadea52087e1a0a2c4319be9b6fdb6ff3b2 */}
+## FAQ
+
+{/* t:p daea720f5030d3eaf18311eb2b126a4fea8b48d93775971cbc902ece262fba5f */}
+### Claude says the server is not responding
+
+Check that `luanti-mcp` and `minetest-server` are running (`systemctl
+status`), and that the administrator is connected to the game for commands
+that involve their character.
+
+{/* t:p bd3bacc23307cb8292e79b259c95b648fe6a326113517e3084ac671a8bce3cd9 */}
+### An undo is rejected
+
+Players have modified the area since the build. Claude then asks whether
+to force it: their changes would be lost.
+
+{/* t:p 12158195e7dcb41be46331fc37accf594c37e579fc9f48983e0750fac7eb5de6 */}
+### Where is the data stored?
+
+In `world/claude/`: build snapshots, plans, history, lessons (`lessons.md`).
+The folder is included in the restic backup.

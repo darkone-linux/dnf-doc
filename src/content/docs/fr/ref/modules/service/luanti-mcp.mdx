@@ -1,0 +1,62 @@
+---
+title: "✨ darkone.service.luanti-mcp"
+sidebar:
+  label: "luanti-mcp"
+---
+
+{/* t:translated-from en */}
+{/* t:h c289c7732d9bac15c9601cba9e4a214e942d8f0739053619e69f0768b2bf1ded */}
+
+{/* t:p ae34a891daedf24a3d575361160e858439bfa3fb1e8c7c10846abb37921aaa71 */}
+Connecteur Claude pour le monde Luanti&nbsp;: un serveur MCP agissant pour un joueur.
+
+:::note[Activation]
+Déclarez `services: luanti-mcp:` sur l'hôte de `luanti:` (`config.yaml`, même
+hôte imposé). Point de terminaison MCP `https://luanti-mcp.<zone domain>/mcp`, LAN et
+tailnet uniquement (`proxy.isInternal`). Claude agit sur le monde et sur le
+personnage administrateur du serveur uniquement (`services.minetest-server.config.name`).
+:::
+
+:::tip[Connecter Claude Code]
+Jeton Bearer&nbsp;: le secret sops `luanti-mcp-token`, généré par
+`just configure-admin-host`, à relire avec `just sops`.
+
+```sh
+claude mcp add --transport http luanti https://luanti-mcp.<zone domain>/mcp \
+  --header "Authorization: Bearer <token>"
+```
+
+Depuis un téléphone&nbsp;: contrôle à distance de cette session (`claude --remote-control`).
+:::
+
+:::note[Fonctionnement]
+Le mod `claude_bridge` est la seule partie qui écrit dans le monde&nbsp;: il interroge
+le service en long-polling sur `127.0.0.1`, le serveur de jeu n'ouvre aucun port. Les constructions sont
+des plans JSON déclaratifs, jamais du code produit par le modèle.
+:::
+
+:::tip[Garde-fou des jetons]
+`maxPreviews` (par défaut 4) limite les aperçus d'une même conception&nbsp;: ensuite Claude montre
+sa meilleure version et demande, au lieu d'itérer de son côté.
+:::
+
+:::caution[Annulation et données]
+Chaque construction est instantanée dans `world/claude/tx/`, à côté des plans, de
+l'historique et des leçons du propriétaire (`lessons.md`), dans l'instantané restic.
+`undo` refuse une zone modifiée depuis la construction, sauf forçage.
+:::
+
+{/* t:p 6db98b7b2f059d9f7d5b21e98793692b4b0957ded69dd6349c2862452b3e50ca */}
+## Options
+
+* **enable** `bool` Connecteur Claude pour le monde Luanti (MCP)
+* **maxPreviews** `ints.positive` Aperçus d'une même conception avant que Claude doive demander au propriétaire
+
+```nix
+darkone.service.luanti-mcp = {
+  enable = false;
+  maxPreviews = 4;
+};
+```
+
+Source&nbsp;: [`modules/service/luanti-mcp.nix`](https://github.com/darkone-linux/darkone-nixos-framework/blob/main/modules/service/luanti-mcp.nix)

@@ -8,11 +8,16 @@ lang: fr
 
 import { Steps } from '@astrojs/starlight/components';
 
+{/* t:main */}
+{/* t:h 19d587d6f0b502e8bd051c7b14fa325d1a46d29ebcd1cc7f8084e5bcfe2fae5d */}
+
+{/* t:p a258f63a1e008662140d6b5f84cb6f43c53aa452f0518e9a6d214d01e1a5c65d */}
 Le service `luanti-mcp` donne à [Claude](https://claude.ai) des outils pour agir
 sur le [serveur Luanti](/fr/doc/user-guide/usage/luanti/) : ordres simples
 (« rentre à la maison ») et constructions complètes (« une ferme dans cette
 grotte »), avec aperçu, annulation et mémoire des corrections.
 
+{/* t:p 5ccdcae185d9e3d8c104611ca286ad24caa5ab6f38597cc62f23fd5cbe694d1c */}
 ## Fonctionnement
 
 | Élément | Rôle |
@@ -27,6 +32,7 @@ grotte »), avec aperçu, annulation et mémoire des corrections.
   s'exécute sur le serveur.
 - Les zones protégées par d'autres joueurs sont refusées.
 
+{/* t:p 5512a9ef8bb8de2283ba0e56a482c9c11bc71019fe3ce49632993de24e1d292f */}
 ## Mise en service
 
 :::caution[À valider]
@@ -61,6 +67,7 @@ Testé sur un serveur local, pas encore sur un serveur de la flotte.
 
 Accès réservé au réseau local et au tailnet.
 
+{/* t:p 300194b3af87f6e49895566e0eeb837f506800c09e1bf3f94b82994694aa22c5 */}
 ## Utilisation
 
 Être connecté au jeu, puis parler à Claude dans Claude Code.
@@ -77,6 +84,7 @@ Pour une construction, Claude relève le terrain, pose ses questions, montre
 un aperçu en image, le critique, puis construit après votre accord. La
 progression s'affiche dans le chat du jeu.
 
+{/* t:p 782b06e0251dcbc8ae04b535c16edefefad077ebb9cd2e9e1a0a70effe537cf2 */}
 ## Limiter la consommation
 
 - **3 aperçus** au plus par projet : ensuite, Claude présente la meilleure
@@ -85,6 +93,7 @@ progression s'affiche dans le chat du jeu.
 - Pour ces sessions, un effort moyen suffit : commande `/effort` de
   Claude Code.
 
+{/* t:p c59bec73bb45ecf6018784abdcc3b828fff8d7bc4ad8cd1acb6d63d4650aa14f */}
 ## Depuis le téléphone
 
 :::caution[À valider]
@@ -94,19 +103,23 @@ Non testé avec ce service.
 Lancer `claude --remote-control` sur le poste, puis reprendre la session dans
 l'application Claude du téléphone. Le poste doit rester allumé.
 
+{/* t:p 938609b64e2e1217c0db6ceeca57cfadea52087e1a0a2c4319be9b6fdb6ff3b2 */}
 ## FAQ
 
+{/* t:p daea720f5030d3eaf18311eb2b126a4fea8b48d93775971cbc902ece262fba5f */}
 ### Claude répond que le serveur ne répond pas
 
 Vérifier que `luanti-mcp` et `minetest-server` tournent (`systemctl
 status`), et que l'administrateur est connecté au jeu pour les ordres qui
 concernent son personnage.
 
+{/* t:p bd3bacc23307cb8292e79b259c95b648fe6a326113517e3084ac671a8bce3cd9 */}
 ### Une annulation est refusée
 
 Des joueurs ont modifié la zone depuis la construction. Claude demande alors
 s'il faut forcer : leurs changements seraient perdus.
 
+{/* t:p 12158195e7dcb41be46331fc37accf594c37e579fc9f48983e0750fac7eb5de6 */}
 ### Où sont les données ?
 
 Dans `world/claude/` : instantanés des constructions, plans, historique,
