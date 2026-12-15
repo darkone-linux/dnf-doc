@@ -1,0 +1,113 @@
+---
+title: Claude dans le monde Luanti
+sidebar:
+  label: Claude & Luanti
+  order: 20
+lang: fr
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Le service `luanti-mcp` donne à [Claude](https://claude.ai) des outils pour agir
+sur le [serveur Luanti](/fr/doc/user-guide/usage/luanti/) : ordres simples
+(« rentre à la maison ») et constructions complètes (« une ferme dans cette
+grotte »), avec aperçu, annulation et mémoire des corrections.
+
+## Fonctionnement
+
+| Élément | Rôle |
+|---|---|
+| Mod `claude_bridge` | Seul à modifier le monde |
+| Service `luanti-mcp` | Outils MCP, plans, aperçus |
+| Claude Code | Dialogue, réflexion, critique |
+
+- Claude agit sur le monde et sur le personnage de l'administrateur du serveur
+  (réglage `name`), jamais sur les autres joueurs.
+- Une construction est un plan JSON déclaratif : aucun code venu du modèle ne
+  s'exécute sur le serveur.
+- Les zones protégées par d'autres joueurs sont refusées.
+
+## Mise en service
+
+:::caution[À valider]
+Testé sur un serveur local, pas encore sur un serveur de la flotte.
+:::
+
+<Steps>
+
+1. **Déclarer le service**
+
+   Dans `config.yaml`, sur l'hôte de `luanti` : `luanti-mcp:`.
+
+2. **Générer le jeton**
+
+   `just configure-admin-host` crée le secret `luanti-mcp-token`.
+
+3. **Déployer**
+
+   Hôte du jeu et passerelle de la zone.
+
+4. **Brancher Claude Code**
+
+   Lire le jeton avec `just sops`, puis :
+
+   ```sh
+   claude mcp add --transport http luanti \
+     https://luanti-mcp.<domaine>/mcp \
+     --header "Authorization: Bearer <jeton>"
+   ```
+
+</Steps>
+
+Accès réservé au réseau local et au tailnet.
+
+## Utilisation
+
+Être connecté au jeu, puis parler à Claude dans Claude Code.
+
+| Demande | Ce que fait Claude |
+|---|---|
+| « Rentre à la maison » | `/home` pour vous |
+| « Monte sur le cheval blanc » | Cherche, approche, clic droit |
+| « Une ferme dans cette grotte » | Relevé, questions, aperçu, construction |
+| « Annule » | Restaure la zone d'avant |
+| « Retiens : toits en ardoise » | Ajoute une leçon |
+
+Pour une construction, Claude relève le terrain, pose ses questions, montre
+un aperçu en image, le critique, puis construit après votre accord. La
+progression s'affiche dans le chat du jeu.
+
+## Limiter la consommation
+
+- **3 aperçus** au plus par projet : ensuite, Claude présente la meilleure
+  version et demande votre avis.
+- Une seule critique courte par aperçu, images limitées à 1024 px.
+- Pour ces sessions, un effort moyen suffit : commande `/effort` de
+  Claude Code.
+
+## Depuis le téléphone
+
+:::caution[À valider]
+Non testé avec ce service.
+:::
+
+Lancer `claude --remote-control` sur le poste, puis reprendre la session dans
+l'application Claude du téléphone. Le poste doit rester allumé.
+
+## FAQ
+
+### Claude répond que le serveur ne répond pas
+
+Vérifier que `luanti-mcp` et `minetest-server` tournent (`systemctl
+status`), et que l'administrateur est connecté au jeu pour les ordres qui
+concernent son personnage.
+
+### Une annulation est refusée
+
+Des joueurs ont modifié la zone depuis la construction. Claude demande alors
+s'il faut forcer : leurs changements seraient perdus.
+
+### Où sont les données ?
+
+Dans `world/claude/` : instantanés des constructions, plans, historique,
+leçons (`lessons.md`). Le dossier est inclus dans la sauvegarde restic.
