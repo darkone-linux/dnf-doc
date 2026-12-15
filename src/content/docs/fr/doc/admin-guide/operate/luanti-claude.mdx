@@ -76,19 +76,44 @@ Accès réservé au réseau local et au tailnet.
 |---|---|
 | « Rentre à la maison » | `/home` pour vous |
 | « Monte sur le cheval blanc » | Cherche, approche, clic droit |
+| « Ouvre la porte », « descends » | Clic droit sur le bloc, descente de monture |
+| « Prends une torche en main » | Met l'objet en main (mode créatif) |
 | « Une ferme dans cette grotte » | Relevé, questions, aperçu, construction |
 | « Annule » | Restaure la zone d'avant |
 | « Retiens : toits en ardoise » | Ajoute une leçon |
+
+Les petites demandes s'enchaînent directement, sans aperçu : Claude agit
+comme un joueur (commande de chat, clic droit, objet en main).
 
 Pour une construction, Claude relève le terrain, pose ses questions, montre
 un aperçu en image, le critique, puis construit après votre accord. La
 progression s'affiche dans le chat du jeu.
 
+Une construction se fait en deux passes, chacune avec ses aperçus et son
+annulation :
+
+1. **Gros œuvre** : terrassement, fondations, murs, planchers, toits,
+   ouvertures.
+2. **Aménagement** : mobilier de chaque pièce, éclairage, décoration, petits
+   objets, jardin.
+
+L'aperçu signale aussi :
+
+- les meubles qui débordent sur un bloc occupé et les objets sans support
+  (pommeau de douche sans mur, lampe sans plafond) ;
+- un relief trop pentu : un massif réaliste est environ 5 fois plus large que
+  haut.
+
+Claude part de l'objet réel (dimensions, silhouette, matériaux). Le relief
+naturel (montagne, colline, bassin) est généré par bruit fractal plutôt que
+dessiné en formes géométriques.
+
 {/* t:p 782b06e0251dcbc8ae04b535c16edefefad077ebb9cd2e9e1a0a70effe537cf2 */}
 ## Limiter la consommation
 
-- **3 aperçus** au plus par projet : ensuite, Claude présente la meilleure
-  version et demande votre avis.
+- **4 aperçus** au plus par projet : ensuite, Claude présente la meilleure
+  version et demande votre avis. Réglage :
+  `darkone.service.luanti-mcp.maxPreviews`.
 - Une seule critique courte par aperçu, images limitées à 1024 px.
 - Pour ces sessions, un effort moyen suffit : commande `/effort` de
   Claude Code.
@@ -116,8 +141,9 @@ concernent son personnage.
 {/* t:p bd3bacc23307cb8292e79b259c95b648fe6a326113517e3084ac671a8bce3cd9 */}
 ### Une annulation est refusée
 
-Des joueurs ont modifié la zone depuis la construction. Claude demande alors
-s'il faut forcer : leurs changements seraient perdus.
+La zone a changé depuis la construction. Claude indique quels blocs ont
+changé : une pousse devenue arbre est sans gravité, le travail d'un joueur
+serait perdu. Il demande alors s'il faut forcer.
 
 {/* t:p 12158195e7dcb41be46331fc37accf594c37e579fc9f48983e0750fac7eb5de6 */}
 ### Où sont les données ?
