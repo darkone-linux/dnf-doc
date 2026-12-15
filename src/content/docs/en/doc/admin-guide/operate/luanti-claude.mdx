@@ -67,31 +67,56 @@ Tested on a local server, not yet on a fleet server.
 
 Access is restricted to the local network and the tailnet.
 
-{/* t:p 300194b3af87f6e49895566e0eeb837f506800c09e1bf3f94b82994694aa22c5 */}
+{/* t:p d07bea556ef5ff3bf8cf3ff797d8143c8d88252139a46c82f61c4dd975ecb3f7 */}
 ## Usage
 
 Be connected to the game, then talk to Claude in Claude Code.
 
 | Request | What Claude does |
 |---|---|
-| "Go home" | Runs `/home` for you |
-| "Mount the white horse" | Finds it, approaches, right-clicks |
+| "Take me home" | Runs `/home` for you |
+| "Get on the white horse" | Finds it, approaches, right-clicks |
+| "Open the door", "get down" | Right-clicks the block, dismounts |
+| "Hold a torch" | Puts the item in hand (creative mode) |
 | "A farm in this cave" | Survey, questions, preview, build |
 | "Undo" | Restores the previous area |
 | "Remember: slate roofs" | Adds a lesson |
 
-For a build, Claude surveys the terrain, asks questions, shows an image
-preview, critiques it, then builds after your approval. Progress is
-displayed in the game chat.
+Small requests are chained directly, without a preview: Claude acts
+like a player (chat command, right-click, item in hand).
 
-{/* t:p 782b06e0251dcbc8ae04b535c16edefefad077ebb9cd2e9e1a0a70effe537cf2 */}
+For a build, Claude surveys the terrain, asks questions, shows
+an image preview, reviews it, then builds after your approval. The
+progress is displayed in the game chat.
+
+A build is done in two passes, each with its own previews and
+undo:
+
+1. **Structural work**: earthworks, foundations, walls, floors, roofs,
+   openings.
+2. **Fit-out**: furniture for each room, lighting, decoration, small
+   items, garden.
+
+The preview also reports:
+
+- furniture that overflows onto an occupied block and objects without support
+  (a shower head with no wall, a lamp with no ceiling);
+- terrain that is too steep: a realistic landform is about 5 times wider than
+  it is tall.
+
+Claude starts from the real object (dimensions, silhouette, materials). The
+natural terrain (mountain, hill, basin) is generated with fractal noise rather
+than drawn as geometric shapes.
+
+{/* t:p dc014a7020d46e6739f90a148da647ae472596d0817252dba7599d343ca4b578 */}
 ## Limit consumption
 
-- **3 previews** at most per project: after that, Claude presents the best
-  version and asks for your feedback.
-- Only one short critique per preview, images limited to 1024 px.
-- For these sessions, a medium effort is enough: use the `/effort` command
-  in Claude Code.
+- **4 previews** at most per project: after that, Claude presents the best
+  version and asks for your feedback. Setting:
+  `darkone.service.luanti-mcp.maxPreviews`.
+- A single short review per preview, images limited to 1024 px.
+- For these sessions, a medium effort is enough: the `/effort` command in
+  Claude Code.
 
 {/* t:p c59bec73bb45ecf6018784abdcc3b828fff8d7bc4ad8cd1acb6d63d4650aa14f */}
 ## From a phone
@@ -113,11 +138,12 @@ Check that `luanti-mcp` and `minetest-server` are running (`systemctl
 status`), and that the administrator is connected to the game for commands
 that involve their character.
 
-{/* t:p bd3bacc23307cb8292e79b259c95b648fe6a326113517e3084ac671a8bce3cd9 */}
-### An undo is rejected
+{/* t:p 95b4d670be56c545f0ded9b41dde9795bec9889bafd68ac72f639cfa619ad971 */}
+### An undo is refused
 
-Players have modified the area since the build. Claude then asks whether
-to force it: their changes would be lost.
+The area has changed since the build. Claude indicates which blocks have
+changed: a sapling that has grown into a tree has no gravity, a player's work
+would be lost. It then asks whether to force it.
 
 {/* t:p 12158195e7dcb41be46331fc37accf594c37e579fc9f48983e0750fac7eb5de6 */}
 ### Where is the data stored?
