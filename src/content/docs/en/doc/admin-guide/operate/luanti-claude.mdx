@@ -32,12 +32,8 @@ and memory of corrections.
   server.
 - Areas protected by other players are rejected.
 
-{/* t:p 5512a9ef8bb8de2283ba0e56a482c9c11bc71019fe3ce49632993de24e1d292f */}
+{/* t:p 53f818c5bddc9763ec748c50986730e37f897d4f9fee5056dd8d2ed5238e1a14 */}
 ## Setup
-
-:::caution[To be validated]
-Tested on a local server, not yet on a fleet server.
-:::
 
 <Steps>
 
@@ -51,7 +47,7 @@ Tested on a local server, not yet on a fleet server.
 
 3. **Deploy**
 
-   Game host and the zone's gateway.
+   Game host and zone gateway.
 
 4. **Connect Claude Code**
 
@@ -65,7 +61,7 @@ Tested on a local server, not yet on a fleet server.
 
 </Steps>
 
-Access is restricted to the local network and the tailnet.
+Access restricted to the local network and the tailnet.
 
 {/* t:p d07bea556ef5ff3bf8cf3ff797d8143c8d88252139a46c82f61c4dd975ecb3f7 */}
 ## Usage
@@ -118,15 +114,11 @@ than drawn as geometric shapes.
 - For these sessions, a medium effort is enough: the `/effort` command in
   Claude Code.
 
-{/* t:p c59bec73bb45ecf6018784abdcc3b828fff8d7bc4ad8cd1acb6d63d4650aa14f */}
-## From a phone
+{/* t:p e10ebf2ec38141f92d267e27cfb823eff2f2390a7091482aae53ae681db9c930 */}
+## From the phone
 
-:::caution[To be validated]
-Not tested with this service.
-:::
-
-Run `claude --remote-control` on the computer, then resume the session in
-the Claude app on the phone. The computer must stay on.
+Run `claude --remote-control` on the workstation, then resume the session in
+the Claude app on the phone. The workstation must remain powered on.
 
 {/* t:p 938609b64e2e1217c0db6ceeca57cfadea52087e1a0a2c4319be9b6fdb6ff3b2 */}
 ## FAQ
@@ -145,8 +137,18 @@ The area has changed since the build. Claude indicates which blocks have
 changed: a sapling that has grown into a tree has no gravity, a player's work
 would be lost. It then asks whether to force it.
 
-{/* t:p 12158195e7dcb41be46331fc37accf594c37e579fc9f48983e0750fac7eb5de6 */}
+{/* t:p 54c26ca9cc7758aa45c48f2f0673b26c66f60e739b2e4107d6ccb91f7564b71c */}
 ### Where is the data stored?
 
-In `world/claude/`: build snapshots, plans, history, lessons (`lessons.md`).
-The folder is included in the restic backup.
+On the game host, in `/var/lib/minetest/world/claude/`, included in the
+restic backup:
+
+| File | Content |
+|---|---|
+| `lessons.md` | Lessons learned, one per line |
+| `history.json` | Builds and undos |
+| `plans/` | Preview plans |
+| `tx/` | Snapshots before and after each build |
+
+`lessons.md` can be edited manually, for example to remove a lesson
+that is no longer useful. Claude rereads it on each guide call.
