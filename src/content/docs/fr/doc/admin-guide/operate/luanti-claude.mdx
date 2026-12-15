@@ -35,10 +35,6 @@ grotte »), avec aperçu, annulation et mémoire des corrections.
 {/* t:p 5512a9ef8bb8de2283ba0e56a482c9c11bc71019fe3ce49632993de24e1d292f */}
 ## Mise en service
 
-:::caution[À valider]
-Testé sur un serveur local, pas encore sur un serveur de la flotte.
-:::
-
 <Steps>
 
 1. **Déclarer le service**
@@ -121,10 +117,6 @@ dessiné en formes géométriques.
 {/* t:p c59bec73bb45ecf6018784abdcc3b828fff8d7bc4ad8cd1acb6d63d4650aa14f */}
 ## Depuis le téléphone
 
-:::caution[À valider]
-Non testé avec ce service.
-:::
-
 Lancer `claude --remote-control` sur le poste, puis reprendre la session dans
 l'application Claude du téléphone. Le poste doit rester allumé.
 
@@ -148,5 +140,15 @@ serait perdu. Il demande alors s'il faut forcer.
 {/* t:p 12158195e7dcb41be46331fc37accf594c37e579fc9f48983e0750fac7eb5de6 */}
 ### Où sont les données ?
 
-Dans `world/claude/` : instantanés des constructions, plans, historique,
-leçons (`lessons.md`). Le dossier est inclus dans la sauvegarde restic.
+Sur l'hôte du jeu, dans `/var/lib/minetest/world/claude/`, inclus dans la
+sauvegarde restic :
+
+| Fichier | Contenu |
+|---|---|
+| `lessons.md` | Leçons retenues, une par ligne |
+| `history.json` | Constructions et annulations |
+| `plans/` | Plans des aperçus |
+| `tx/` | Instantanés avant et après chaque construction |
+
+`lessons.md` se modifie à la main, par exemple pour retirer une leçon
+devenue inutile. Claude le relit à chaque appel du guide.
