@@ -1,0 +1,40 @@
+---
+title: "✨ darkone.service.luanti-map"
+sidebar:
+  label: "luanti-map"
+---
+
+{/* t:translated-from en */}
+{/* t:h c5ac6661f2a5a96b4886f50958d4c51944466c5aba5ec85c1b76d85b55c70348 */}
+
+{/* t:p 45ffab07c987f3ead5d9da5e566ddee50e5abd0ee5f8ccb970a9f68947447505 */}
+Carte web Luanti : rendu en direct du monde et de ses joueurs en ligne (mapserver).
+
+:::note[Activation]
+Déclarez `services: luanti-map:` sur l'hôte de `luanti:` (`config.yaml`, même hôte imposé). Carte sur `https://luanti-map.<zone domain>`, liée depuis la page d'accueil de la zone ; LAN et tailnet uniquement (`proxy.isInternal`), comme le jeu.
+:::
+
+:::tip[Joueurs en direct]
+Le mod `mapserver` publie les positions, l'heure et le lag toutes les 5 s (`services.minetest-server.config."mapserver.send_interval"`). Un joueur avec le privilège `mapserver_hide_player` n'apparaît pas sur la carte.
+:::
+
+:::note[Clé partagée]
+Générée par mapserver lui-même dans `world/mapserver.json`, lue à cet endroit par le mod : jamais dans le store ni dans sops.
+:::
+
+:::caution[Mod épinglé]
+nixpkgs mapserver 4.10 parle `/api/minetest`, remplacé par `/api/luanti/*` en 4.11 : le mod reste sur sa version du 2024-09-03. Une assertion se déclenche lors d'une montée de version.
+:::
+
+Tuiles : `/var/cache/luanti-mapserver`, reconstruites depuis le monde, hors sauvegardes.
+
+{/* t:p cc0b3fd023e52372f3eb7fd24728884453efc4b04225adcd68f4bfeb6065c65c */}
+## Options
+
+* **enable** `bool` Carte web Luanti (mapserver)
+
+```nix
+darkone.service.luanti-map.enable = false;
+```
+
+Source : [`modules/service/luanti-map.nix`](https://github.com/darkone-linux/darkone-nixos-framework/blob/main/modules/service/luanti-map.nix)
