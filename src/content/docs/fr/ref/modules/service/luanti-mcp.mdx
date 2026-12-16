@@ -7,19 +7,15 @@ sidebar:
 {/* t:translated-from en */}
 {/* t:h c289c7732d9bac15c9601cba9e4a214e942d8f0739053619e69f0768b2bf1ded */}
 
-{/* t:p ae34a891daedf24a3d575361160e858439bfa3fb1e8c7c10846abb37921aaa71 */}
-Connecteur Claude pour le monde Luanti&nbsp;: un serveur MCP agissant pour un joueur.
+{/* t:p 8dc497e4e54575d24768831b2fa01c88243682104da8626d82a40542234a0d83 */}
+Connecteur Claude vers le monde Luanti&nbsp;: un serveur MCP agissant pour ses joueurs.
 
 :::note[Activation]
-Déclarez `services: luanti-mcp:` sur l'hôte de `luanti:` (`config.yaml`, même
-hôte imposé). Point de terminaison MCP `https://luanti-mcp.<zone domain>/mcp`, LAN et
-tailnet uniquement (`proxy.isInternal`). Claude agit sur le monde et sur le
-personnage administrateur du serveur uniquement (`services.minetest-server.config.name`).
+Déclarez `services: luanti-mcp:` sur l’hôte de `luanti:` (`config.yaml`, même hôte imposé). Point d’accès MCP `https://luanti-mcp.<zone domain>/mcp`, uniquement sur le LAN et le tailnet (`proxy.isInternal`). Claude agit sur le monde et sur le personnage de l’administrateur du serveur (`services.minetest-server.config.name`).
 :::
 
 :::tip[Connecter Claude Code]
-Jeton Bearer&nbsp;: le secret sops `luanti-mcp-token`, généré par
-`just configure-admin-host`, à relire avec `just sops`.
+Jeton Bearer&nbsp;: le secret sops `luanti-mcp-token`, généré par `just configure-admin-host`, relu avec `just sops`.
 
 ```sh
 claude mcp add --transport http luanti https://luanti-mcp.<zone domain>/mcp \
@@ -29,33 +25,38 @@ claude mcp add --transport http luanti https://luanti-mcp.<zone domain>/mcp \
 Depuis un téléphone&nbsp;: contrôle à distance de cette session (`claude --remote-control`).
 :::
 
-:::note[Fonctionnement]
-Le mod `claude_bridge` est la seule partie qui écrit dans le monde&nbsp;: il interroge
-le service en long-polling sur `127.0.0.1`, le serveur de jeu n'ouvre aucun port. Les constructions sont
-des plans JSON déclaratifs, jamais du code produit par le modèle.
+:::tip[Un autre joueur]
+Listez le joueur dans `players`, puis ajoutez une entrée par joueur, avec le même jeton et l’en-tête `X-Luanti-Player: <player>`&nbsp;:
+
+```nix
+darkone.service.luanti-mcp.players = [ "Alice" ];
+```
 :::
 
-:::tip[Garde-fou des jetons]
-`maxPreviews` (par défaut 4) limite les aperçus d'une même conception&nbsp;: ensuite Claude montre
-sa meilleure version et demande, au lieu d'itérer de son côté.
+:::note[Comment il agit]
+Le mod `claude_bridge` est la seule partie qui écrit dans le monde&nbsp;: il interroge le service en long polling sur `127.0.0.1`, le serveur de jeu n’ouvre aucun port. Les constructions sont des plans JSON déclaratifs, jamais du code issu du modèle.
+:::
+
+:::tip[Garde-fou du jeton]
+`maxPreviews` (4 par défaut) limite les aperçus d’une conception&nbsp;: Claude présente alors sa meilleure version et demande, au lieu d’itérer de son côté.
 :::
 
 :::caution[Annulation et données]
-Chaque construction est instantanée dans `world/claude/tx/`, à côté des plans, de
-l'historique et des leçons du propriétaire (`lessons.md`), dans l'instantané restic.
-`undo` refuse une zone modifiée depuis la construction, sauf forçage.
+Chaque construction fait l’objet d’un instantané dans `world/claude/tx/`, à côté des plans, de l’historique et des leçons du propriétaire (`lessons.md`), au sein de l’instantané restic. `undo` refuse une zone modifiée depuis la construction, sauf si l’action est forcée.
 :::
 
-{/* t:p 6db98b7b2f059d9f7d5b21e98793692b4b0957ded69dd6349c2862452b3e50ca */}
+{/* t:p bdd2d10ab3fd80703e4dc5287c18a25cc8aa01f6b0f2a929bd2fc0e9f9918d76 */}
 ## Options
 
-* **enable** `bool` Connecteur Claude pour le monde Luanti (MCP)
-* **maxPreviews** `ints.positive` Aperçus d'une même conception avant que Claude doive demander au propriétaire
+* **enable** `bool` Connecteur Claude vers le monde Luanti (MCP)
+* **maxPreviews** `ints.positive` Aperçus d’une conception avant que Claude ne doive demander au propriétaire
+* **players** `listOf str` Autres joueurs pour lesquels Claude peut agir, choisis par connexion via l’en-tête `X-Luanti-Player`
 
 ```nix
 darkone.service.luanti-mcp = {
   enable = false;
   maxPreviews = 4;
+  players = [ ];
 };
 ```
 

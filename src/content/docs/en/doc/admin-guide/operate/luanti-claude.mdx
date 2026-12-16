@@ -17,7 +17,7 @@ on the [Luanti server](/en/doc/user-guide/usage/luanti/): simple commands
 ("go home") and full builds ("a farm in this cave"), with preview, undo,
 and memory of corrections.
 
-{/* t:p 5ccdcae185d9e3d8c104611ca286ad24caa5ab6f38597cc62f23fd5cbe694d1c */}
+{/* t:p 8e2cc16551506ca459a9baf5a4a5143af514ae6c9545b5cda44e2c752efcfedd */}
 ## How it works
 
 | Element | Role |
@@ -26,10 +26,8 @@ and memory of corrections.
 | `luanti-mcp` service | MCP tools, plans, previews |
 | Claude Code | Dialogue, reasoning, critique |
 
-- Claude acts on the world and on the server administrator's character
-  (the `name` setting), never on other players.
-- A build is a declarative JSON plan: no code from the model runs on the
-  server.
+- Claude acts on the world and on the server administrator's character (`name` setting), or on another authorized player ([multiple players](#multiple-players)).
+- A build is a declarative JSON plan: no code from the model runs on the server.
 - Areas protected by other players are rejected.
 
 {/* t:p 53f818c5bddc9763ec748c50986730e37f897d4f9fee5056dd8d2ed5238e1a14 */}
@@ -62,6 +60,45 @@ and memory of corrections.
 </Steps>
 
 Access restricted to the local network and the tailnet.
+
+{/* t:p 818dbdd95b64049e72fc04149750a31a0e7654effb066a13787bb09b4819eec9 */}
+## Multiple players
+
+Claude can also act for other players, each through their own MCP entry.
+
+<Steps>
+
+1. **Authorize the player**
+
+   In the game host configuration:
+
+   ```nix
+   darkone.service.luanti-mcp.players = [ "Alice" ];
+   ```
+
+   Then deploy the game host.
+
+2. **Add an MCP entry**
+
+   Same token, plus the header that identifies the player:
+
+   ```sh
+   claude mcp add --transport http luanti-alice \
+     https://luanti-mcp.<domaine>/mcp \
+     --header "Authorization: Bearer <jeton>" \
+     --header "X-Luanti-Player: Alice"
+   ```
+
+3. **Play**
+
+   Alice connects to the game. In Claude Code, ask to work with `luanti-alice`.
+
+</Steps>
+
+- Without a header, Claude acts for the administrator; an unlisted player is rejected.
+- Each player has their own preview counter and their own "last build site" for undo.
+- Lessons (`lessons.md`) are shared by all players.
+- `areas` zones protected by another player are still rejected.
 
 {/* t:p d07bea556ef5ff3bf8cf3ff797d8143c8d88252139a46c82f61c4dd975ecb3f7 */}
 ## Usage
