@@ -27,7 +27,8 @@ grotte »), avec aperçu, annulation et mémoire des corrections.
 | Claude Code | Dialogue, réflexion, critique |
 
 - Claude agit sur le monde et sur le personnage de l'administrateur du serveur
-  (réglage `name`), jamais sur les autres joueurs.
+  (réglage `name`), ou d'un autre joueur autorisé
+  ([plusieurs joueurs](#plusieurs-joueurs)).
 - Une construction est un plan JSON déclaratif : aucun code venu du modèle ne
   s'exécute sur le serveur.
 - Les zones protégées par d'autres joueurs sont refusées.
@@ -62,6 +63,47 @@ grotte »), avec aperçu, annulation et mémoire des corrections.
 </Steps>
 
 Accès réservé au réseau local et au tailnet.
+
+## Plusieurs joueurs
+
+Claude peut aussi agir pour d'autres joueurs, chacun par sa propre entrée MCP.
+
+<Steps>
+
+1. **Autoriser le joueur**
+
+   Dans la configuration de l'hôte du jeu :
+
+   ```nix
+   darkone.service.luanti-mcp.players = [ "Alice" ];
+   ```
+
+   Puis déployer l'hôte du jeu.
+
+2. **Ajouter une entrée MCP**
+
+   Même jeton, plus l'en-tête qui désigne le joueur :
+
+   ```sh
+   claude mcp add --transport http luanti-alice \
+     https://luanti-mcp.<domaine>/mcp \
+     --header "Authorization: Bearer <jeton>" \
+     --header "X-Luanti-Player: Alice"
+   ```
+
+3. **Jouer**
+
+   Alice se connecte au jeu. Dans Claude Code, demander de travailler avec
+   `luanti-alice`.
+
+</Steps>
+
+- Sans en-tête, Claude agit pour l'administrateur ; un joueur non listé est
+  refusé.
+- Chaque joueur a son propre compteur d'aperçus et son propre « dernier
+  chantier » pour l'annulation.
+- Les leçons (`lessons.md`) sont communes à tous les joueurs.
+- Les zones `areas` protégées par un autre joueur restent refusées.
 
 {/* t:p d07bea556ef5ff3bf8cf3ff797d8143c8d88252139a46c82f61c4dd975ecb3f7 */}
 ## Utilisation
