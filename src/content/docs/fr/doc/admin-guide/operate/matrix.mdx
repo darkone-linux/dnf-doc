@@ -507,6 +507,20 @@ relevées, événements différés (`max_event_delay_duration`, MSC4140) et
 `state_after` (MSC4222). Sans les événements différés, un client qui plante
 reste membre fantôme de l'appel.
 
+### Appel « en cours » qui n'existe plus
+
+Le salon affiche un appel actif alors que plus personne n'y est, et empêche
+d'en lancer un nouveau. Un client récent confie son départ au service
+d'autorisation (`lk-jwt-service`), qui le reporte tant que le participant est
+connecté au SFU. Ce service n'apprend la déconnexion que par le **webhook**
+LiveKit (`/sfu_webhook`)&nbsp;: sans lui, le départ n'est jamais envoyé et un
+client fermé brutalement reste membre de l'appel.
+
+DNF déclare ce webhook, doublé d'un contrôle périodique du SFU (toutes les
+60&nbsp;s) qui rattrape un webhook manqué. Un fantôme antérieur au correctif
+disparaît au plus tard une heure après le redémarrage de `lk-jwt-service`,
+quand son départ différé n'est plus reporté.
+
 {/* t:p 8e53db5780635f4b9a1ce0e6e1bb416bdb0c184b020c65aa5ad91365f0a9aa14 */}
 ### Appels relayés en permanence
 
