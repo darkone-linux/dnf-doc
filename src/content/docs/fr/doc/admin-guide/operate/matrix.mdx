@@ -486,6 +486,27 @@ voler un port média. DNF remonte donc coturn au-dessus de la plage éphémère 
 descend LiveKit en dessous.
 </Aside>
 
+### Appel connecté, sans son ni image
+
+Les participants se voient dans l'appel mais ne s'entendent pas, ou la vidéo
+manque d'un côté. Le média est chiffré de bout en bout&nbsp;: chaque client
+diffuse sa clé dans le salon, par rafales. Si Synapse limite ces envois, le
+pair ne reçoit jamais la clé et ne peut rien déchiffrer. LiveKit, lui, ne
+signale aucune erreur.
+
+Symptôme côté serveur, dans le journal de Synapse&nbsp;:
+
+```text
+SynapseError: 429 - Too Many Requests (rc_messages)
+  ... PUT /_matrix/client/v3/rooms/!.../send/m.room.encrypted/...
+```
+
+DNF applique donc, quand `matrixRtc` est actif, les réglages Synapse
+qu'exige Element Call&nbsp;: limites `rc_message` et `rc_delayed_event_mgmt`
+relevées, événements différés (`max_event_delay_duration`, MSC4140) et
+`state_after` (MSC4222). Sans les événements différés, un client qui plante
+reste membre fantôme de l'appel.
+
 {/* t:p 8e53db5780635f4b9a1ce0e6e1bb416bdb0c184b020c65aa5ad91365f0a9aa14 */}
 ### Appels relayés en permanence
 
