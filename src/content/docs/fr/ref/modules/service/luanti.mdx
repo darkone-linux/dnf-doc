@@ -7,7 +7,7 @@ sidebar:
 {/* t:translated-from en */}
 {/* t:h 08912b6c5a38dc933b96c7b140dc6e494f405dce1de1cac9f382a1873e6a12db */}
 
-{/* t:p 170f9a1f16f47a75469aa988464a7a4cf8b7ba1eb9076874c5a74ad68c8abe22 */}
+{/* t:p 61a4088395da32619c3dfcb89acd074f625844551e9aeedcd8f03d410d35feb0 */}
 Serveur de jeu Luanti, Mineclonia en mode créatif pacifique, pour la zone et le tailnet.
 
 :::note[Activation]
@@ -19,13 +19,13 @@ le serveur le transmet à la connexion.
 
 :::caution[Appareils personnels sur le tailnet]
 La politique headscale ne leur ouvre que HTTPS&nbsp;: ajoutez une règle `policy.extraAcls`
-sur le HCS, par exemple `dst = [ "<host>:30200" ]` pour `autogroup:member`.
+sur le HCS, par ex. `dst = [ "<host>:30200" ]` pour `autogroup:member`.
 :::
 
 :::tip[Pacifique par défaut]
 `mcl_difficulty = peaceful`&nbsp;: pas de monstres hostiles, pas de faim, régénération rapide.
-À redéfinir avec `services.minetest-server.config.mcl_difficulty`. La
-commande de chat `/difficulty` enregistre une valeur par monde qui a priorité.
+Surchargez avec `services.minetest-server.config.mcl_difficulty`. Une
+commande de chat `/difficulty` stocke une valeur par monde qui la remplace.
 :::
 
 :::caution[Pas le port 30000]
@@ -33,10 +33,10 @@ Le port par défaut de Luanti se trouve dans la plage média de LiveKit (30000-3
 :::
 
 :::tip[Créatif, dégâts, réglages du serveur]
-Clés simples de `services.minetest-server.config`, lues à chaque démarrage. Valeurs par défaut&nbsp;:
+Clés `services.minetest-server.config` simples, lues à chaque démarrage. Valeurs par défaut&nbsp;:
 `creative_mode = true`, `enable_damage = false`, `default_privs =
 "interact, shout, fast, home, tp, warp_user"`. Aussi&nbsp;: `name` (joueur admin),
-`motd`. `default_privs` ne concerne que les nouveaux comptes&nbsp;: `/privman` accorde les privilèges aux anciens.
+`motd`. `default_privs` ne couvre que les nouveaux comptes&nbsp;: `/privman` accorde les privilèges aux anciens.
 :::
 
 :::tip[Monde partagé]
@@ -47,9 +47,9 @@ true`, `mcl_playersSleepingPercentage = 50`.
 :::
 
 :::note[Mods]
-`mods` associe le nom de répertoire d'un mod (ou modpack) à son arbre source, toujours
-chargé via `world/worldmods`. Uniquement des mods Mineclonia ou indépendants du jeu&nbsp;:
-ceux de Minetest Game (`default:*`) ne se chargent pas.
+`mods` associe un nom de répertoire de mod (ou modpack) à son arbre source, toujours
+chargé via `world/worldmods`. Mods Mineclonia ou indépendants du jeu uniquement&nbsp;:
+ceux de Minetest Game (`default:*`) échouent au chargement.
 
 Ensemble par défaut, par catégorie, dans `luanti/mods.nix`&nbsp;: construction et décoration,
 exploration et ambiance, transport, vie partagée, administration, animaux et
@@ -64,15 +64,21 @@ darkone.service.luanti.mods.mymod = pkgs.fetchzip {
 ```
 :::
 
+:::caution[Test de chargement à la compilation]
+La compilation de l'hôte démarre un serveur headless avec chaque mod et `mtt`
+(`pkgs.luanti-mtt`), environ 10 s&nbsp;: un mod qui échoue au chargement fait échouer la compilation,
+avant tout déploiement. `loadTest = false` le désactive.
+:::
+
 Monde&nbsp;: `/var/lib/minetest/world`, couvert par l'instantané système `restic`.
 
 Carte web en direct du monde&nbsp;: le service [`luanti-map`](/fr/ref/modules/service/luanti-map/).
 
-{/* t:p 41bed9fdb1e1298f7bdd88ae2c9fb62fa054226737559b52d1331589a449d9e8 */}
+{/* t:p ce3aa17390f573ff8a9b84b08de7035c4d7008d00c9ce5d2ec50d22ae1b2fa7a */}
 ## Options
 
 * **enable** `bool` Serveur de jeu Luanti (Mineclonia, créatif, pacifique)
-* **mods** `attrs` Mods toujours chargés, par nom de répertoire&nbsp;; chaque valeur est l'arbre source du mod
+* **mods** `attrs` Mods toujours chargés, par nom de répertoire ; chaque valeur est l'arbre source du mod
 
 ```nix
 darkone.service.luanti = {
@@ -81,4 +87,13 @@ darkone.service.luanti = {
 };
 ```
 
-Source: [`modules/service/luanti.nix`](https://github.com/darkone-linux/darkone-nixos-framework/blob/main/modules/service/luanti.nix)
+{/* t:p 79aa6162d420d4de09a9c8d068c55cc35372ae3456f70205ee9364b8055991e4 */}
+### `luanti/load-test.nix`
+
+* **loadTest** `bool` Vérification à la compilation&nbsp;: un serveur headless charge chaque mod, sinon la compilation de l'hôte échoue
+
+```nix
+darkone.service.luanti.loadTest = true;
+```
+
+Source&nbsp;: [`modules/service/luanti.nix`](https://github.com/darkone-linux/darkone-nixos-framework/blob/main/modules/service/luanti.nix)

@@ -259,7 +259,7 @@ is described in
 → remove them from `plugins` before upgrading, otherwise evaluation fails.
 :::
 
-{/* t:p 1a0285e2f3c4d7c1f53f0c1821f729765bfff1e49f2c1fc97e172935bafbbd3f */}
+{/* t:p 6ffb6d86e172e0a17951a5a37f7b6b8e6c21b299965bda35023857985201866d */}
 ## Troubleshooting
 
 | Symptom | Lead |
@@ -267,8 +267,10 @@ is described in
 | Administrator unable to log in | Go through `/login?direct=1` |
 | `occ` fails under `sudo -u nextcloud` | Run `sudo nextcloud-occ` |
 | Slow synchronisation on workstations | `notify_push:self-test` on the server |
+| Empty web interface while sync sees the files | Duplicate account&nbsp;: `occ user:list` shows an old uid `IDM-<uuid>` next to `prenom@domaine`. Move the data with `files:transfer-ownership --move` and `dav:move-calendar` |
+| A file whose name contains `\` or a line break is not synchronised | Forbidden by Nextcloud, not configurable&nbsp;: rename the file. `.htaccess` is allowed |
 | The whiteboard does not respond | `whiteboard` absent from `plugins`, or `just configure-admin-host` never re-run since |
 | The client asks for authorisation every session | Session keyring not unlocked |
-| The client shows an unknown account, offline | Earlier configuration: clear `~/.config/Nextcloud` |
+| The client shows an unknown account, offline | Earlier configuration&nbsp;: clear `~/.config/Nextcloud` |
 | Sharing asks for a password in the file manager | Assistant never started, or keyring locked |
 | No icon in the status bar, hence no access to settings | `status-tray` extension disabled, or `qt.platformTheme` reset to `gnome` |

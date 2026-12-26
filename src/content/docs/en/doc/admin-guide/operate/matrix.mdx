@@ -478,6 +478,42 @@ connection from a neighboring service can steal a media port from it. DNF
 therefore moves coturn above the ephemeral range and LiveKit below it.
 </Aside>
 
+{/* t:p ed226066a863dfec465ccd27680ac41b12850c6271376a66ddb6a9427f89a2de */}
+### Connected call, no audio or video
+
+Participants can see each other in the call but cannot hear each other, or
+video is missing on one side. Media is end-to-end encrypted&nbsp;: each client
+broadcasts its key to the room in bursts. If Synapse throttles these sends, the
+peer never receives the key and cannot decrypt anything. LiveKit, for its part,
+reports no error.
+
+Symptôme côté serveur, dans le journal de Synapse&nbsp;:
+
+```text
+SynapseError: 429 - Too Many Requests (rc_messages)
+  ... PUT /_matrix/client/v3/rooms/!.../send/m.room.encrypted/...
+```
+
+So when `matrixRtc` is enabled, DNF applies the Synapse settings required by
+Element Call&nbsp;: raised `rc_message` and `rc_delayed_event_mgmt` limits,
+delayed events (`max_event_delay_duration`, MSC4140) and `state_after` (MSC4222).
+Without delayed events, a client that crashes remains a ghost member of the call.
+
+{/* t:p 9fb505ec8bc8e66baa6890c9bfee35fa0e474ae30c8cded43b1a1c6d510115cf */}
+### "In progress" call that no longer exists
+
+The room shows an active call even though nobody is in it, and prevents
+starting a new one. A recent client delegates its departure to the authorization
+service (`lk-jwt-service`), which defers it as long as the participant is
+connected to the SFU. This service only learns of the disconnection through the
+LiveKit **webhook** (`/sfu_webhook`)&nbsp;: without it, the departure is never
+sent and a client closed abruptly remains a member of the call.
+
+DNF declares this webhook, backed by a periodic SFU check (every
+60&nbsp;s) that catches a missed webhook. A ghost from before the fix disappears
+at the latest one hour after `lk-jwt-service` restarts, once its deferred
+departure is no longer postponed.
+
 {/* t:p 8e53db5780635f4b9a1ce0e6e1bb416bdb0c184b020c65aa5ad91365f0a9aa14 */}
 ### Permanently relayed calls
 

@@ -7,7 +7,7 @@ sidebar:
 {/* t:main */}
 {/* t:h 08912b6c5a38dc933b96c7b140dc6e494f405dce1de1cac9f382a1873e6a12db */}
 
-{/* t:p 170f9a1f16f47a75469aa988464a7a4cf8b7ba1eb9076874c5a74ad68c8abe22 */}
+{/* t:p 61a4088395da32619c3dfcb89acd074f625844551e9aeedcd8f03d410d35feb0 */}
 Luanti game server, Mineclonia in creative peaceful mode, for the zone and the tailnet.
 
 :::note[Activation]
@@ -64,11 +64,17 @@ darkone.service.luanti.mods.mymod = pkgs.fetchzip {
 ```
 :::
 
+:::caution[Load test at build time]
+Building the host starts a headless server with every mod and `mtt`
+(`pkgs.luanti-mtt`), about 10 s: a mod failing to load fails the build,
+before any deploy. `loadTest = false` skips it.
+:::
+
 World: `/var/lib/minetest/world`, covered by the `restic` system snapshot.
 
 Live web map of the world: the [`luanti-map`](/en/ref/modules/service/luanti-map/) service.
 
-{/* t:p 41bed9fdb1e1298f7bdd88ae2c9fb62fa054226737559b52d1331589a449d9e8 */}
+{/* t:p ce3aa17390f573ff8a9b84b08de7035c4d7008d00c9ce5d2ec50d22ae1b2fa7a */}
 ## Options
 
 * **enable** `bool` Luanti game server (Mineclonia, creative, peaceful)
@@ -79,6 +85,15 @@ darkone.service.luanti = {
   enable = false;
   mods = { };
 };
+```
+
+{/* t:p 79aa6162d420d4de09a9c8d068c55cc35372ae3456f70205ee9364b8055991e4 */}
+### `luanti/load-test.nix`
+
+* **loadTest** `bool` Build-time check: a headless server loads every mod, else the host build fails
+
+```nix
+darkone.service.luanti.loadTest = true;
 ```
 
 Source: [`modules/service/luanti.nix`](https://github.com/darkone-linux/darkone-nixos-framework/blob/main/modules/service/luanti.nix)
