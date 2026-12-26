@@ -270,6 +270,8 @@ comprise, est décrite dans
 | Connexion impossible pour l'administrateur | Passer par `/login?direct=1` |
 | `occ` échoue sous `sudo -u nextcloud` | Lancer `sudo nextcloud-occ` |
 | Synchronisation lente sur les postes | `notify_push:self-test` sur le serveur |
+| Interface web vide alors que la synchronisation voit les fichiers | Compte en double&nbsp;: `occ user:list` montre un ancien uid `IDM-<uuid>` à côté de `prenom@domaine`. Déplacer les données avec `files:transfer-ownership --move` et `dav:move-calendar` |
+| Un fichier au nom contenant `\` ou un retour à la ligne n'est pas synchronisé | Interdit par Nextcloud, non réglable&nbsp;: renommer le fichier. `.htaccess` est autorisé |
 | Le tableau blanc ne répond pas | `whiteboard` absent de `plugins`, ou `just configure-admin-host` jamais relancé depuis |
 | Le client redemande son autorisation à chaque session | Trousseau de session non déverrouillé |
 | Le client affiche un compte inconnu, hors ligne | Configuration antérieure&nbsp;: vider `~/.config/Nextcloud` |
