@@ -1,0 +1,31 @@
+---
+title: Ouvrir un fichier depuis le terminal
+sidebar:
+  label: Ouvrir un fichier
+  order: 6
+lang: fr
+---
+
+La commande `open` ouvre un fichier, un dossier ou une adresse web depuis le
+terminal, comme un double-clic.
+
+```sh
+open rapport.pdf
+open ~/Documents
+open https://domain.tld
+```
+
+## Comment ça marche
+
+- **Poste avec écran** : le programme habituel du type de fichier s'ouvre
+  (comme `xdg-open`).
+- **Sans écran** (connexion SSH) ou sans programme associé :
+  - un dossier est listé ;
+  - un fichier texte s'ouvre dans l'éditeur du terminal (`$EDITOR`, `vim` par défaut) ;
+  - un autre type de fichier est simplement décrit.
+
+## FAQ
+
+### « open: command not found » ?
+
+Ton poste n'a pas encore reçu la mise à jour. Demande à ton administrateur.
