@@ -67,6 +67,7 @@ Tous internes&nbsp;: `just configure-admin-host` les crée dans
 | `oidc-secret-matrix` | Secret du client OIDC Kanidm (cf. [SSO](/fr/doc/admin-guide/operate/sso/)) |
 | `turn-secret` | Secret partagé coturn (si `turn` activé) |
 | `livekit-secret` | Secret partagé MatrixRTC (si `matrixRtc` activé) |
+| `livekit-as-token`, `livekit-hs-token` | Registration appservice de `lk-jwt-service` (si `matrixRtc` activé) |
 | `mautrix-doublepuppet-as-token` | Token appservice *double puppeting* (commun aux ponts) |
 | `mautrix-doublepuppet-hs-token` | Idem, requis par Synapse, jamais utilisé |
 
@@ -519,7 +520,12 @@ LiveKit (`/sfu_webhook`)&nbsp;: sans lui, le départ n'est jamais envoyé et un
 client fermé brutalement reste membre de l'appel.
 
 DNF déclare ce webhook, doublé d'un contrôle périodique du SFU (toutes les
-60&nbsp;s) qui rattrape un webhook manqué. Un fantôme antérieur au correctif
+60&nbsp;s) qui rattrape un webhook manqué. Reporter ou envoyer ce départ
+(MSC4140) exige d'agir au nom du participant&nbsp;: depuis Synapse 1.167,
+`lk-jwt-service` doit être déclaré comme **appservice**, sinon chaque appel
+reçoit un `401` et le fantôme reste en place jusqu'à la fin du délai (une
+heure). DNF enregistre l'appservice (`livekit-as-token`, `livekit-hs-token`)
+et active les extensions requises (MSC4502, MSC4512). Un fantôme antérieur au correctif
 disparaît au plus tard une heure après le redémarrage de `lk-jwt-service`,
 quand son départ différé n'est plus reporté.
 
