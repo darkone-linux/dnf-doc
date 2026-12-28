@@ -56,17 +56,17 @@ Authentication is handled via [SSO Kanidm](/en/doc/admin-guide/operate/sso/)
 (OIDC)&nbsp;: any declared user logs in with their network account, and no
 Matrix account creation is needed.
 
-{/* t:p 99bfd477696d5ad4148dc0bca309c56928768e91c275e72fa316542c8a073816 */}
+{/* t:p 9a23b66503998d957bc10f76454b1cc5fb51d06744bb664422a8b2061470ab67 */}
 ### Required secrets
 
-All internal&nbsp;: `just configure-admin-host` creates them in
-`usr/secrets/secrets.yaml`, without ever overwriting existing entries.
+All internal&nbsp;: `just configure-admin-host` creates them in `usr/secrets/secrets.yaml`, without ever overwriting existing entries.
 
-| Sops key | Purpose |
+| sops key | Role |
 |---|---|
 | `oidc-secret-matrix` | Kanidm OIDC client secret (see [SSO](/en/doc/admin-guide/operate/sso/)) |
-| `turn-secret` | coturn shared secret (if `turn` is enabled) |
-| `livekit-secret` | MatrixRTC shared secret (if `matrixRtc` is enabled) |
+| `turn-secret` | Shared coturn secret (if `turn` enabled) |
+| `livekit-secret` | Shared MatrixRTC secret (if `matrixRtc` enabled) |
+| `livekit-as-token`, `livekit-hs-token` | Appservice registration for `lk-jwt-service` (if `matrixRtc` enabled) |
 | `mautrix-doublepuppet-as-token` | *Double puppeting* appservice token (shared across bridges) |
 | `mautrix-doublepuppet-hs-token` | Same, required by Synapse, never used |
 
@@ -499,20 +499,12 @@ Element Call&nbsp;: raised `rc_message` and `rc_delayed_event_mgmt` limits,
 delayed events (`max_event_delay_duration`, MSC4140) and `state_after` (MSC4222).
 Without delayed events, a client that crashes remains a ghost member of the call.
 
-{/* t:p 9fb505ec8bc8e66baa6890c9bfee35fa0e474ae30c8cded43b1a1c6d510115cf */}
-### "In progress" call that no longer exists
+{/* t:p aec5140d38e773327df675c5c5b3823deba729b390512df05a2f37c28f7c5500 */}
+### "Ongoing" call that no longer exists
 
-The room shows an active call even though nobody is in it, and prevents
-starting a new one. A recent client delegates its departure to the authorization
-service (`lk-jwt-service`), which defers it as long as the participant is
-connected to the SFU. This service only learns of the disconnection through the
-LiveKit **webhook** (`/sfu_webhook`)&nbsp;: without it, the departure is never
-sent and a client closed abruptly remains a member of the call.
+The room shows an active call even though nobody is in it, and prevents starting a new one. A recent client delegates its departure to the authorization service (`lk-jwt-service`), which defers it as long as the participant is connected to the SFU. This service only learns of the disconnection through the LiveKit **webhook** (`/sfu_webhook`)&nbsp;: without it, the departure is never sent and a client closed abruptly remains a member of the call.
 
-DNF declares this webhook, backed by a periodic SFU check (every
-60&nbsp;s) that catches a missed webhook. A ghost from before the fix disappears
-at the latest one hour after `lk-jwt-service` restarts, once its deferred
-departure is no longer postponed.
+DNF declares this webhook, backed by a periodic SFU check (every 60&nbsp;s) that catches a missed webhook. Deferring or sending this departure (MSC4140) requires acting on behalf of the participant&nbsp;: since Synapse 1.167, `lk-jwt-service` must be declared as an **appservice**, otherwise every call receives a `401` and the ghost remains until the timeout expires (one hour). DNF registers the appservice (`livekit-as-token`, `livekit-hs-token`) and enables the required extensions (MSC4502, MSC4512). A ghost created before the fix disappears at the latest one hour after the restart of `lk-jwt-service`, when its deferred departure is no longer postponed.
 
 {/* t:p 8e53db5780635f4b9a1ce0e6e1bb416bdb0c184b020c65aa5ad91365f0a9aa14 */}
 ### Permanently relayed calls

@@ -98,32 +98,53 @@ générés automatiquement&nbsp;: le fichier d'enregistrement est une fonction p
 réinitialiser le répertoire d'état d'une passerelle n'invalide jamais l'enregistrement chargé par synapse
 ("as_token was not accepted", effacement de l'enregistrement + redémarrage de synapse).
 
-{/* t:p 37fd98fa116f4588d9f43dae36960ac840818ba147d5be2fe72fce2a899a5892 */}
+{/* t:p 643c3eb3d74fc0495050866a4de9893a1a2c14d3f5f9b623e0eae645e640bf2f */}
 ## Appels (`rtc.nix`)
 
-Deux piles coexistent, car aucune ne couvre à elle seule tous les clients :
+Deux piles coexistent, car aucune ne couvre tous les clients&nbsp;:
 
-- WebRTC 1:1 historique, négocié via synapse et relayé par coturn (`darkone.service.turn`). Seule technologie parlée par Element Classic.
-- MatrixRTC (`matrixRtc.enable`) : un SFU LiveKit plus son service d'autorisation, pour les appels de groupe et pour Element Call. Element X ne parle *que* cette pile et affiche « call is not supported » (`MISSING_MATRIX_RTC_TRANSPORT`) sans elle ; Element Web/Desktop intègrent aussi Element Call et obtiennent les appels de groupe grâce à elle.
+- WebRTC 1:1 historique, négocié via synapse et relayé par coturn
+  (`darkone.service.turn`). Seul protocole compris par Element Classic.
+- MatrixRTC (`matrixRtc.enable`)&nbsp;: un SFU LiveKit et son service
+  d'autorisation, pour les appels de groupe et Element Call. Element X ne parle
+  *que* celui-ci et signale « call is not supported »
+  (`MISSING_MATRIX_RTC_TRANSPORT`) sans lui&nbsp;; Element Web/Desktop intègrent
+  aussi Element Call et en obtiennent les appels de groupe.
 
-Les deux sont servies depuis le vhost matrix, à côté de synapse et MAS : le websocket du SFU sur `/livekit/sfu`, le service JWT sur `/livekit/jwt`. Les clients les découvrent via `matrix_rtc.transports` (synapse, MSC4143) et, en repli pour les anciens, via `rtc_foci` dans le well-known.
+Les deux sont servis depuis le vhost matrix, à côté de synapse et MAS&nbsp;: le
+websocket du SFU sur `/livekit/sfu`, le service JWT sur `/livekit/jwt`. Les
+clients le découvrent via `matrix_rtc.transports` (synapse, MSC4143) et, en
+repli pour les plus anciens, via `rtc_foci` dans le well-known.
 
-Secret sops requis : `livekit-secret` (`just configure-admin-host`), partagé par le SFU et le service JWT.
+Secrets sops requis (`just configure-admin-host`)&nbsp;: `livekit-secret`,
+partagé par le SFU et le service JWT&nbsp;; `livekit-as-token` et
+`livekit-hs-token`, l'enregistrement appservice du service JWT (départs délégués
+des clients plantés, appels MSC4140 proxifiés par synapse).
 
 :::caution[Les ports média doivent atteindre l'hôte]
-Les médias ne passent pas par le reverse proxy. La plage UDP et le repli TCP sont ouverts sur l'interface publique : un hôte derrière NAT doit les faire suivre, et régler `rtc.use_external_ip` (non testé ici : le HCS détient directement son adresse publique).
+Les médias ne passent pas par le reverse proxy. La plage UDP et le repli TCP
+sont ouverts sur l'interface publique&nbsp;: un hôte derrière un NAT doit les
+rediriger et définir `rtc.use_external_ip` (non testé ici&nbsp;: le HCS détient
+directement son adresse publique).
 :::
 
 :::caution[L'annulation d'écho ne se règle pas côté serveur]
-`services.livekit.settings` est à clés libres : une clé inconnue atteint le fichier de configuration sans erreur. La section `audio` de LiveKit ne règle que la détection du locuteur actif et la redondance RED ; `echo_cancellation`, `noise_suppression` et `channels` n'y existent pas. Ce sont des contraintes `getUserMedia`, gérées par le client.
+`services.livekit.settings` est libre&nbsp;: les clés inconnues passent
+silencieusement dans le fichier de config. La section `audio` de LiveKit ne règle
+que la détection du locuteur actif et la redondance RED&nbsp;; `echo_cancellation`, `noise_suppression`
+et `channels` n'y existent pas. Ce sont des contraintes `getUserMedia`,
+gérées par le client.
 
-Aucun réglage du SFU ne peut corriger un participant qui fait écho :
+Aucun réglage du SFU ne peut corriger un participant qui fait écho&nbsp;:
 
-- LiveKit transmet l'Opus sans jamais le décoder.
-- L'AEC a besoin de la référence du haut-parleur local, qui ne quitte jamais l'appareil.
-- Element Call chiffre les médias de bout en bout : le SFU ne peut pas les lire.
+- LiveKit transmet Opus sans jamais le décoder.
+- L'AEC nécessite la référence du haut-parleur local, qui ne quitte jamais l'appareil.
+- Element Call chiffre les médias de bout en bout&nbsp;: le SFU ne peut pas les lire.
 
-Le remède se situe côté appareil : un casque, ou les options de traitement audio d'Element Call. Attention au piège du diagnostic : un combiné dont l'AEC matérielle s'annonce sans rien faire fait écho pour tous les *autres*, jamais pour son propre utilisateur.
+Le remède est côté appareil&nbsp;: un casque, ou les propres options de
+traitement audio d'Element Call. Attention au piège du diagnostic&nbsp;: un
+combiné qui annonce une AEC matérielle mais ne l'applique pas fait écho pour
+tous les *autres*, jamais pour son propre utilisateur.
 :::
 
 {/* t:p dd0afaa5b4d3de5fb5983fc41e888a94585c748e5936fc13f54f3b55800ffa63 */}

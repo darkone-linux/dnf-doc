@@ -1,0 +1,38 @@
+---
+title: Open a file from the terminal
+sidebar:
+  label: Open a file
+  order: 6
+lang: en
+---
+
+{/* t:translated-from fr */}
+{/* t:h 7e642ac84ebbb5f392c46153ad7341e44f666e63123eaea01e92fc18b041cd88 */}
+
+{/* t:p 8a61dcbe308ed9224586f79b6711ddfb73109ec5b1e40ab9e7310a677a36c5a6 */}
+The `open` command opens a file, a folder or a web address from the
+terminal, like a double-click.
+
+```sh
+open rapport.pdf
+open ~/Documents
+open https://domain.tld
+```
+
+{/* t:p 05042c55d7c0ef386b7919e522460f788a0627c7e862038c8d4c11b36b2592b6 */}
+## How it works
+
+- **Workstation with a screen**: the usual program for the file type opens
+  (like `xdg-open`).
+- **Without a screen** (SSH connection) or no associated program:
+  - a folder is listed;
+  - a text file opens in the terminal editor (`$EDITOR`, `vim` by default);
+  - another file type is simply described.
+
+{/* t:p 938609b64e2e1217c0db6ceeca57cfadea52087e1a0a2c4319be9b6fdb6ff3b2 */}
+## FAQ
+
+{/* t:p 92ebd45016cae94cceaeb6c0f12747d27c0a8d37e29e6786b7a769b922467164 */}
+### "open: command not found"?
+
+Your workstation has not received the update yet. Ask your administrator.
